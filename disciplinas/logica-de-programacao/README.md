@@ -1,60 +1,38 @@
-# 🎓 Lógica de Programação e Algoritmos - Uninter
+#  Lógica de Programação e Algoritmos - Uninter (2025)
 
-Este repositório contém os projetos práticos desenvolvidos para a disciplina de Lógica de Programação, utilizando a linguagem **Python**. O objetivo é aplicar conceitos fundamentais de algoritmos para resolver problemas reais através de código estruturado.
+Este repositório contém a resolução completa da Atividade Prática do Módulo B (2025) da disciplina de Lógica de Programação e Algoritmos. Os projetos foram desenvolvidos em **Python**, focando em modularização, tratamento de erros e estruturas de dados.
 
----
-
-## 🚀 Tecnologias e Ferramentas
+## 🛠️ Tecnologias e Ambiente
 * **Linguagem:** Python 3.12+
-* **Ambiente:** Linux (Fedora/Nobara)
-* **Controle de Versão:** Git
-* **IDE Sugerida:** Pycharm ou VS Code
+* **IDEs:** PyCharm ou VScode
+* **Versionamento:** Git & Lazygit
 
 ---
 
-## 📂 Projetos Incluídos
+## 📂 Projetos e Questões
 
-### 1. 💳 Calculadora de Parcelamento (`questao1.py`)
-Um sistema para processamento de pagamentos que calcula o valor de parcelas e o montante total com taxas de juros progressivas.
-* **Destaques:** Uso de estruturas condicionais para cálculo de taxas e formatação de moedas com *f-strings*.
+### 1. 💳 Calculadora de Parcelamento com Juros (`questao1.py`)
+App de vendas que calcula juros progressivos (0% a 32%) baseados na quantidade de parcelas.
+* **Técnicas:** Estruturas condicionais (`if`, `elif`, `else`) e formatação de saída com *f-strings*.
 
-### 2. ⏳ [A Definir] (`questao2.py`)
-*Nota: Este arquivo será enviado e atualizado em breve.*
+### 🍱 2. Sistema de Venda de Marmitas (`questao2.py`)
+Interface de autoatendimento para escolha de sabores (Bife Acebolado/Filé de Frango) e tamanhos (P/M/G).
+* **Técnicas:** Estruturas de repetição (`while`), controle de fluxo (`break`, `continue`), acumuladores de valores e validação de dados.
 
-### 3. 🍱 Sistema de Venda de Marmitas (`questao3.py`)
-Uma aplicação interativa para gerenciamento de pedidos de um restaurante.
-* **Destaques:** Implementação de loops de repetição (`while True`), tratamento de entradas de usuário com métodos de string e acumuladores de valores.
+### 👕 3. Fábrica de Camisetas com Funções (`questao3.py`)
+Sistema de cobrança para atacado com cálculo de descontos por volume e adicionais de frete.
+* **Técnicas:** Modularização com funções (`return`), tratamento de exceções com **try/except** para entradas não numéricas e lógica de descontos acumulativos.
 
-### 4. 👥 Gestão de Funcionários CRUD (`questao4.py`)
-Um sistema completo de gerenciamento de pessoal que permite cadastrar, consultar e remover funcionários.
-* **Destaques:** - **Modularização:** Organizado em funções distintas.
-    - **Estrutura de Dados:** Uso de listas e dicionários para simular um banco de dados em memória.
-    - **Controle Dinâmico:** Identificação única de funcionários via ID autoincrementável.
-
----
-
-## 🛠️ Como Executar
-
-Se estiver num ambiente Linux, siga os passos abaixo:
-
-1. Clone o repositório:
-   ```bash
-   git clone [https://github.com/seu-usuario/logica-de-programacao-uninter.git](https://github.com/seu-usuario/logica-de-programacao-uninter.git)
-   ```
-2. Aceda à pasta do projeto:
-   ```bash
-   cd logica-de-programacao-uninter
-   ```
-3. Execute o script desejado:
-   ```bash
-   python3 questao4.py
-   ```
+### 👥 4. Gestão de Funcionários CRUD (`questao4.py`)
+Software completo de gerenciamento que permite cadastrar, consultar (por ID ou Setor) e remover funcionários.
+* **Técnicas:** Lista de dicionários, persistência de dados em memória, funções com parâmetros e sistema de ID autoincrementável baseado no RU `1000`.
 
 ---
 
-## 👨‍💻 Autor
-**Anderson Tavares**
-*Estudante de Engenharia de Software*
+## 🚀 Como Executar
+No terminal, clone o repositório e execute os arquivos:
 
----
-> **Nota:** Este projeto faz parte do portfólio académico desenvolvido em 2025.
+```bash
+git clone [https://github.com/AndersonTavares0/logica-de-programacao-Uninter.git](https://github.com/AndersonTavares0/logica-de-programacao-Uninter.git)
+cd logica-de-programacao-Uninter
+python3 questao4.py
