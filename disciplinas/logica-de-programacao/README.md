@@ -58,4 +58,3 @@ Se estiver num ambiente Linux, siga os passos abaixo:
 
 ---
 > **Nota:** Este projeto faz parte do portfólio académico desenvolvido em 2025.
-```
