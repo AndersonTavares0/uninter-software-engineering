@@ -8,7 +8,7 @@ Este repositório contém os projetos práticos desenvolvidos para a disciplina 
 * **Linguagem:** Python 3.12+
 * **Ambiente:** Linux (Fedora/Nobara)
 * **Controle de Versão:** Git
-* **IDE Sugerida:** IntelliJ IDEA ou VS Code
+* **IDE Sugerida:** Pycharm ou VS Code
 
 ---
 
