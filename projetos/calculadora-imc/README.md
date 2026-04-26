@@ -1,52 +1,63 @@
-# ⚖️ Calculadora de IMC
+# Calculadora de IMC
 
-Uma aplicação web responsiva, simples e funcional para o cálculo do Índice de Massa Corporal (IMC), desenvolvida para consolidar conhecimentos em lógica de programação e manipulação do DOM.
+Aplicação web para cálculo do Índice de Massa Corporal (IMC) desenvolvida com HTML5, CSS3 e JavaScript. Fornece classificação automática em categorias de peso baseada em fórmula oficial.
 
-### 🚀 Demonstração Online
-O projeto está publicado e pode ser acessado aqui:  
-[**Visualizar Calculadora de IMC**](https://andersontavares0.github.io/Calculadora-IMC/)
+## Descrição
 
----
+Calculadora responsiva e funcional que realiza o cálculo do IMC de forma instantânea com base no peso (kg) e altura (m) informados pelo usuário, apresentando classificação automática de acordo com os padrões de saúde.
 
-## 🛠️ Tecnologias Utilizadas
-* **HTML5:** Estruturação semântica da aplicação.
-* **CSS3:** Design moderno, uso de Flexbox e responsividade para dispositivos móveis.
-* **JavaScript (ES6):** Lógica matemática para o cálculo e atualização dinâmica da interface.
+## Informação Importante
 
----
+Esta ferramenta é para fins educacionais e informativos. Não constitui aconselhamento médico profissional. Consulte um médico ou nutricionista para avaliação clínica adequada.
 
-## 📋 Funcionalidades
-- [x] Entrada de **Peso** (kg) e **Altura** (m).
-- [x] Cálculo instantâneo baseado na fórmula oficial da OMS.
-- [x] Classificação automática em categorias:
-    * Abaixo do peso
-    * Peso normal
-    * Sobrepeso
-    * Obesidade (I, II e III)
-- [x] Design minimalista e intuitivo.
+## Tecnologias Utilizadas
 
----
+- HTML5: Estruturação semântica da aplicação
+- CSS3: Design responsivo e compatibilidade com dispositivos móveis
+- JavaScript (ES6): Lógica matemática para cálculo e atualização dinâmica
 
-## 📂 Estrutura de Arquivos
-- `index.html`: Estrutura base da interface.
-- `style.css`: Estilização e identidade visual.
-- `script.js`: Engine de cálculo e validações de input.
+## Funcionalidades
 
----
+- Entrada de Peso (kg) e Altura (m)
+- Cálculo instantâneo baseado em fórmula padronizada
+- Classificação automática em categorias:
+  - Abaixo do peso
+  - Peso normal
+  - Sobrepeso
+  - Obesidade (grau I, II e III)
+- Design minimalista
+- Interface intuitiva
 
-## ⚙️ Como Rodar o Projeto Localmente
-Como este é um projeto front-end estático, basta abrir o arquivo principal:
+## Estrutura do Projeto
+
+- index.html: Estrutura base da interface
+- style.css: Estilização e identidade visual
+- script.js: Motor de cálculo e validações
+
+## Como Utilizar
+
+Este é um projeto front-end estático. Não requer instalação ou servidor.
 
 1. Clone o repositório:
    ```bash
-   git clone [https://github.com/AndersonTavares0/Calculadora-IMC.git](https://github.com/AndersonTavares0/Calculadora-IMC.git)
+   git clone https://github.com/AndersonTavares0/Calculadora-IMC.git
    ```
-2. Abra o arquivo `index.html` no seu navegador de preferência.
 
----
+2. Abra o arquivo `index.html` em um navegador web (Chrome, Firefox, Edge, Safari)
 
-## 👨‍💻 Autor
-**Anderson Tavares** *Estudante de Engenharia de Software*
+3. Insira seu peso em quilogramas e altura em metros
+4. O cálculo é realizado automaticamente
+5. Consulte a categoria de IMC apresentada
 
----
-> Projeto desenvolvido para fins de estudo e portfólio acadêmico.
+## Demonstração Online
+
+O projeto está publicado e pode ser acessado em:
+https://andersontavares0.github.io/Calculadora-IMC/
+
+## Licença
+
+Este projeto está licenciado sob a Licença MIT. Veja o arquivo LICENSE para detalhes.
+
+## Autor
+
+Anderson Tavares - Estudante de Engenharia de Software
