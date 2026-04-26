@@ -1,37 +1,46 @@
-# Calculadora Simples Web
+# Calculadora Simples
 
-Uma calculadora funcional e responsiva desenvolvida para praticar a manipulação do DOM e a implementação de operações matemáticas em ambiente web. O projeto foca em uma interface limpa e na lógica de eventos do JavaScript.
+Calculadora funcional para operações matemáticas básicas desenvolvida com HTML5, CSS3 e JavaScript. Focada em lógica de programação front-end e interação com o usuário através da manipulação do DOM.
 
----
+## Descrição
 
-## 🛠️ Tecnologias Utilizadas
-* **HTML5:** Estruturação dos elementos e botões da calculadora.
-* **CSS3:** Estilização visual, focando em layout e usabilidade.
-* **JavaScript (ES6):** Lógica das operações aritméticas e atualização dinâmica do visor.
+Calculadora web responsiva que realiza operações aritméticas básicas com interface intuitiva que simula uma calculadora física tradicional.
 
----
+## Tecnologias Utilizadas
 
-## 📋 Funcionalidades
-- [x] Interface visual intuitiva simulando uma calculadora real.
-- [x] Operações básicas: Adição, Subtração, Multiplicação e Divisão.
-- [x] Limpeza de visor (Clear) e tratamento de operações encadeadas.
-- [x] Layout responsivo para uso em diferentes tamanhos de tela.
+- HTML5: Estruturação dos elementos e botões
+- CSS3: Estilização visual e layout responsivo
+- JavaScript (ES6): Lógica das operações e atualização dinâmica do visor
 
----
+## Funcionalidades
 
-## 📂 Estrutura do Projeto
-O projeto está organizado nos três pilares fundamentais do desenvolvimento web:
-* `index.html`: O "esqueleto" da calculadora.
-* `style.css`: A identidade visual e o posicionamento.
-* `script.js`: A inteligência por trás dos botões.
+- Interface visual que simula uma calculadora física
+- Operações básicas: Adição, Subtração, Multiplicação e Divisão
+- Limpeza de visor (função Clear)
+- Tratamento de operações encadeadas
+- Layout responsivo para diferentes tamanhos de tela
 
----
+## Estrutura do Projeto
 
-## ⚙️ Como Executar
-Por ser um projeto estático, não precisas de nenhuma instalação complexa no teu Fedora:
+- index.html: Estrutura dos elementos e botões
+- style.css: Estilização e posicionamento visual
+- script.js: Lógica das operações aritméticas
 
-1. Clona o repositório:
+## Como Utilizar
+
+Este é um projeto front-end estático. Não requer instalação ou servidor.
+
+1. Clone o repositório:
    ```bash
-   git clone [https://github.com/AndersonTavares0/Calculadora-Simples.git](https://github.com/AndersonTavares0/Calculadora-Simples.git)
+   git clone https://github.com/AndersonTavares0/Calculadora-Simples.git
    ```
-2. Abre o arquivo `index.html` diretamente no teu navegador (Firefox ou Chrome).
+
+2. Abra o arquivo `index.html` diretamente em um navegador web (Chrome, Firefox, Edge, Safari)
+
+## Licença
+
+Este projeto está licenciado sob a Licença MIT. Veja o arquivo LICENSE para detalhes.
+
+## Autor
+
+Anderson Tavares - Estudante de Engenharia de Software
