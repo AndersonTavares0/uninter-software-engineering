@@ -39,8 +39,4 @@ Este é um projeto front-end estático. Não requer instalação ou servidor.
 
 ## Licença
 
-Este projeto está licenciado sob a Licença MIT. Veja o arquivo LICENSE para detalhes.
-
-## Autor
-
-Anderson Tavares - Estudante de Engenharia de Software
+Este projeto está licenciado sob a Licença MIT. Veja o arquivo LICENSE para detalhes completos.
