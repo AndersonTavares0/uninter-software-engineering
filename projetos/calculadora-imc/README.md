@@ -56,8 +56,4 @@ https://andersontavares0.github.io/Calculadora-IMC/
 
 ## Licença
 
-Este projeto está licenciado sob a Licença MIT. Veja o arquivo LICENSE para detalhes.
-
-## Autor
-
-Anderson Tavares - Estudante de Engenharia de Software
+Este projeto está licenciado sob a Licença MIT. Veja o arquivo LICENSE para detalhes completos.
