@@ -10,6 +10,7 @@ import math
 import os
 import random
 import sys
+import ctypes
 
 import pygame
 
@@ -88,6 +89,19 @@ def caminho_base():
 
 def caminho_asset(*partes):
     return os.path.join(caminho_base(), "assets", *partes)
+
+
+def ativar_dpi_nativo():
+    """Impede que o Windows amplie a janela do jogo de forma borrada."""
+    if sys.platform != "win32":
+        return
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except (AttributeError, OSError):
+        try:
+            ctypes.windll.user32.SetProcessDPIAware()
+        except (AttributeError, OSError):
+            pass
 
 
 def carregar_sons():
@@ -397,6 +411,7 @@ def desenhar_coracao(tela, x, y, preenchido):
 
 class Jogo:
     def __init__(self):
+        ativar_dpi_nativo()
         pygame.init()
         try:
             pygame.mixer.init()
