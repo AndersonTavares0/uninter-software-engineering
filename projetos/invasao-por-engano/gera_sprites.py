@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Gera sprites pixel art originais para Operacao Sinal Perdido.
+"""Gera sprites pixel art originais para Invasao Por Engano.
 
 Os desenhos sao criados em resolucao baixa e ampliados pelo jogo sem
-suavizacao. Eles foram feitos para a historia de Serenopolis e nao reutilizam
-assets de terceiros: CraftPix serviu somente como referencia de genero.
+suavizacao. Eles foram feitos para a historia de Estacao Aurora e nao
+reutilizam assets de terceiros: CraftPix serviu somente como referencia
+de genero.
 """
 
 import os
@@ -154,22 +155,6 @@ def tiro_inimigo():
     return superficie
 
 
-def antena():
-    """Antena comunitaria fixa, voltada para a rota de chegada dos drones."""
-    superficie = pygame.Surface((28, 48), pygame.SRCALPHA)
-    metal = (140, 160, 190)
-    metal_escuro = (71, 87, 119)
-    pygame.draw.polygon(superficie, CONTORNO, [(10, 47), (14, 9), (18, 47)])
-    pygame.draw.polygon(superficie, metal_escuro, [(11, 46), (14, 10), (17, 46)])
-    for y, largura in ((18, 17), (30, 22), (40, 26)):
-        pygame.draw.line(superficie, metal, (14 - largura // 2, y), (14 + largura // 2, y), 1)
-    pygame.draw.polygon(superficie, metal, [(14, 12), (25, 6), (25, 17)])
-    pygame.draw.arc(superficie, CONTORNO, (15, 4, 13, 15), -1.25, 1.25, 2)
-    pygame.draw.circle(superficie, VERMELHO, (14, 7), 2)
-    pygame.draw.rect(superficie, metal_escuro, (5, 44, 19, 4))
-    return superficie
-
-
 def main():
     os.makedirs(PASTA_SAIDA, exist_ok=True)
     salvar("nave_0.png", nave(0))
@@ -182,7 +167,6 @@ def main():
     salvar("drone_vermelho_1.png", drone_vermelho(1))
     salvar("tiro_jogador.png", tiro_jogador())
     salvar("tiro_inimigo.png", tiro_inimigo())
-    salvar("antena.png", antena())
 
 
 if __name__ == "__main__":

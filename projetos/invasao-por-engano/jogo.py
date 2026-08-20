@@ -1,32 +1,34 @@
 # -*- coding: utf-8 -*-
-"""Operacao Sinal Perdido - shooter horizontal em Python + Pygame.
+"""Invasao Por Engano - shooter horizontal em Python + Pygame.
 
-Nivaldo protege a Antena comunitaria de Serenopolis do Norte. Os drones
-alienigenas entram pela direita, guiados pelo chiado que entenderam como uma
-declaracao de guerra. Toda a arte pixelada deste projeto foi criada por codigo.
+Nivaldo conserta o radio comunitario de Estacao Aurora e, por acidente,
+transmite "favor ignorar o chiado". Os aliens decodificam o chiado como
+declaracao de guerra e lancam tres ondas de drones contra a cidade. Sem
+exercito e sem nada fixo para defender, Nivaldo decola com a nave de
+manutencao improvisada para abater os drones antes que alcancem Estacao
+Aurora. O jogo e desenhado diretamente em 960x540; os sprites sao pixel art
+autorais ampliados com vizinho mais proximo para manter o estilo nitido.
 """
 
+import ctypes
 import math
 import os
 import random
 import sys
-import ctypes
 
 import pygame
 
-
-# A janela permanece em 960x540, mas toda a arte e desenhada em 320x180 e
-# ampliada 3x sem suavizacao. Isso preserva pixels grandes e nitidos.
 LARGURA, ALTURA = 960, 540
-LARGURA_LOGICA, ALTURA_LOGICA, ESCALA = 320, 180, 3
 FPS = 60
 VIDA_MAX = 3
-TITULO = "Operacao Sinal Perdido"
-ANTENA_X = 31
-LIMITE_NAVE_ESQ = 42
-LIMITE_NAVE_DIR = 278
-LIMITE_NAVE_CIMA = 20
-LIMITE_NAVE_BAIXO = 151
+TITULO = "Invasao Por Engano"
+ESCALA_SPRITE = 3
+CIDADE = "Estacao Aurora"
+LIMITE_ESCAPE_DRONE = -30
+LIMITE_NAVE_ESQ = 130
+LIMITE_NAVE_DIR = 850
+LIMITE_NAVE_CIMA = 60
+LIMITE_NAVE_BAIXO = 468
 PONTOS_POR_ABATE = 10
 
 CORES = {
@@ -56,11 +58,11 @@ CORES = {
 }
 
 ONDAS = [
-    {"n": 4, "vel": 0.80, "amp": 0, "cd": (100, 150), "vel_tiro": 1.6,
+    {"n": 4, "vel": 2.4, "amp": 0, "cd": (100, 150), "vel_tiro": 4.8,
      "sprite": "verde"},
-    {"n": 6, "vel": 1.10, "amp": 17, "cd": (85, 130), "vel_tiro": 1.8,
+    {"n": 6, "vel": 3.3, "amp": 51, "cd": (85, 130), "vel_tiro": 5.4,
      "sprite": "violeta"},
-    {"n": 8, "vel": 1.40, "amp": 12, "cd": (75, 110), "vel_tiro": 2.0,
+    {"n": 8, "vel": 4.2, "amp": 36, "cd": (75, 110), "vel_tiro": 6.0,
      "sprite": "vermelho"},
 ]
 
@@ -73,15 +75,23 @@ VOLUMES = {
     "tiro_inimigo": 0.18,
 }
 VOLUME_MUSICA = 0.30
-MENSAGENS = [
-    "Acho que eles entenderam errado.",
-    "Nao deixa eles chegarem perto da antena!",
-    "Depois disso eu nunca mais conserto radio de madrugada.",
+DIALOGOS = [
+    ("ONDA 1/3", [
+        "NIVALDO: Et Bilu, voce tinha razao: busque conhecimento.",
+        "NIVALDO: Eu so achei drones e encrenca.",
+    ]),
+    ("ONDA 2/3", [
+        "NIVALDO: O nivel de misantropia interplanetaria bateu quatro.",
+        "NIVALDO: A cidade nao tem exercito. Tem eu e fita isolante.",
+    ]),
+    ("ONDA 3/3", [
+        "NIVALDO: Ultima onda. Agora vai ou racha, Estacao Aurora.",
+        "NIVALDO: Vamos ver quem entende de sinal!",
+    ]),
 ]
 
 
 def caminho_base():
-    """Pasta do executavel empacotado ou do projeto em desenvolvimento."""
     if getattr(sys, "frozen", False):
         return getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(sys.executable)))
     return os.path.dirname(os.path.abspath(__file__))
@@ -118,10 +128,11 @@ def carregar_sons():
 
 
 def carregar_sprites():
+    """Carrega os PNGs autorais e amplia 3x com vizinho mais proximo."""
     nomes = (
         "nave_0", "nave_1", "drone_verde_0", "drone_verde_1",
         "drone_violeta_0", "drone_violeta_1", "drone_vermelho_0",
-        "drone_vermelho_1", "tiro_jogador", "tiro_inimigo", "antena",
+        "drone_vermelho_1", "tiro_jogador", "tiro_inimigo",
     )
     sprites = {}
     for nome in nomes:
@@ -130,7 +141,10 @@ def carregar_sprites():
             raise FileNotFoundError(
                 f"Sprite ausente: {arquivo}. Execute gera_sprites.py antes de jogar."
             )
-        sprites[nome] = pygame.image.load(arquivo).convert_alpha()
+        imagem = pygame.image.load(arquivo).convert_alpha()
+        largura, altura = imagem.get_size()
+        sprites[nome] = pygame.transform.scale(
+            imagem, (largura * ESCALA_SPRITE, altura * ESCALA_SPRITE))
     return sprites
 
 
@@ -138,17 +152,17 @@ class Estrela:
     """Estrela pequena que desliza para a esquerda no ceu em movimento."""
 
     def __init__(self):
-        self.x = random.randrange(LARGURA_LOGICA)
-        self.y = random.randrange(15, 118)
-        self.vel = random.choice((0.08, 0.12, 0.18, 0.28))
+        self.x = random.randrange(LARGURA)
+        self.y = random.randrange(45, 360)
+        self.vel = random.choice((0.3, 0.5, 0.8, 1.2))
         self.fase = random.uniform(0, math.tau)
 
     def atualizar(self):
         self.x -= self.vel
         self.fase += 0.09
         if self.x < 0:
-            self.x = LARGURA_LOGICA - 1
-            self.y = random.randrange(15, 118)
+            self.x = LARGURA - 1
+            self.y = random.randrange(45, 360)
 
     def desenhar(self, tela):
         brilho = int(155 + 95 * max(0, math.sin(self.fase)))
@@ -173,51 +187,52 @@ class CamadaParallax:
 
 
 def gerar_serras():
-    largura = 420
-    tela = pygame.Surface((largura, ALTURA_LOGICA), pygame.SRCALPHA)
-    pontos = [(0, ALTURA_LOGICA)]
-    x = -20
-    while x < largura + 20:
-        topo = random.randint(111, 132)
-        pontos.extend(((x, ALTURA_LOGICA), (x + 24, topo), (x + 52, ALTURA_LOGICA)))
-        x += random.randint(42, 64)
-    pontos.append((largura, ALTURA_LOGICA))
+    largura = 1400
+    tela = pygame.Surface((largura, ALTURA), pygame.SRCALPHA)
+    pontos = [(0, ALTURA)]
+    x = -40
+    while x < largura + 40:
+        topo = random.randint(330, 390)
+        pontos.extend(((x, ALTURA), (x + 72, topo), (x + 156, ALTURA)))
+        x += random.randint(126, 192)
+    pontos.append((largura, ALTURA))
     pygame.draw.polygon(tela, CORES["serras"], pontos)
     return tela
 
 
 def gerar_cidade():
-    """Predios pequenos, janelas e caixas-d'agua em uma faixa repetivel."""
-    largura = 420
-    tela = pygame.Surface((largura, ALTURA_LOGICA), pygame.SRCALPHA)
+    """Predios com janelas e caixas-d'agua em uma faixa repetivel."""
+    largura = 1400
+    tela = pygame.Surface((largura, ALTURA), pygame.SRCALPHA)
     x = 0
     while x < largura:
-        predio_largura = random.randint(16, 34)
-        predio_altura = random.randint(32, 67)
-        y = ALTURA_LOGICA - predio_altura
+        predio_largura = random.randint(55, 105)
+        predio_altura = random.randint(120, 210)
+        y = ALTURA - predio_altura
         pygame.draw.rect(tela, CORES["cidade"], (x, y, predio_largura, predio_altura))
         pygame.draw.line(tela, (42, 53, 90), (x, y), (x + predio_largura - 1, y))
-        for janela_x in range(x + 4, x + predio_largura - 2, 7):
-            for janela_y in range(y + 6, ALTURA_LOGICA - 6, 9):
+        for janela_x in range(x + 12, x + predio_largura - 8, 22):
+            for janela_y in range(y + 16, ALTURA - 18, 28):
                 if random.random() < 0.38:
-                    pygame.draw.rect(tela, CORES["cidade_luz"], (janela_x, janela_y, 2, 3))
+                    pygame.draw.rect(tela, CORES["cidade_luz"], (janela_x, janela_y, 6, 9))
         if random.random() < 0.22:
-            pygame.draw.rect(tela, (42, 53, 90), (x + predio_largura // 2 - 1, y - 9, 2, 9))
-            pygame.draw.rect(tela, (55, 69, 108), (x + predio_largura // 2 - 5, y - 12, 10, 4))
-        x += predio_largura + random.randint(2, 7)
+            pygame.draw.rect(tela, (42, 53, 90), (x + predio_largura // 2 - 3, y - 27, 6, 27))
+            pygame.draw.rect(tela, (55, 69, 108), (x + predio_largura // 2 - 15, y - 36, 30, 12))
+        x += predio_largura + random.randint(6, 21)
     return tela
 
 
 def gerar_primeiro_plano():
     """Telhados e fios que passam mais rapido diante da cidade."""
-    largura = 420
-    tela = pygame.Surface((largura, ALTURA_LOGICA), pygame.SRCALPHA)
-    pygame.draw.rect(tela, CORES["frente"], (0, 166, largura, 14))
-    for x in range(-15, largura + 20, 52):
-        altura = random.randint(8, 17)
-        pygame.draw.polygon(tela, (7, 10, 25), [(x, 166), (x + 22, 166 - altura), (x + 46, 166), (x + 46, 180), (x, 180)])
-        pygame.draw.line(tela, (57, 65, 95), (x + 5, 144), (x + 5, 166))
-        pygame.draw.line(tela, (57, 65, 95), (x + 5, 147), (x + 48, 151))
+    largura = 1400
+    tela = pygame.Surface((largura, ALTURA), pygame.SRCALPHA)
+    pygame.draw.rect(tela, CORES["frente"], (0, 498, largura, 42))
+    for x in range(-45, largura + 60, 156):
+        altura = random.randint(24, 51)
+        pygame.draw.polygon(tela, (7, 10, 25),
+                            [(x, 498), (x + 66, 498 - altura), (x + 138, 498), (x + 138, 540), (x, 540)])
+        pygame.draw.line(tela, (57, 65, 95), (x + 15, 432), (x + 15, 498))
+        pygame.draw.line(tela, (57, 65, 95), (x + 15, 441), (x + 144, 453))
     return tela
 
 
@@ -227,16 +242,17 @@ class Nave:
     def __init__(self, sprites):
         self.sprites = sprites
         self.largura, self.altura = sprites["nave_0"].get_size()
-        self.x = 71.0
-        self.y = (ALTURA_LOGICA - self.altura) / 2
-        self.vel = 2.2
+        self.x = 213.0
+        self.y = (ALTURA - self.altura) / 2
+        self.vel = 6.5
         self.vida = VIDA_MAX
         self.invulneravel = 0
         self.cooldown_tiro = 0
 
     @property
     def retangulo(self):
-        return pygame.Rect(int(self.x) + 4, int(self.y) + 3, self.largura - 7, self.altura - 6)
+        return pygame.Rect(int(self.x) + 12, int(self.y) + 9,
+                           self.largura - 21, self.altura - 18)
 
     def mover(self, teclas):
         esquerda = teclas[pygame.K_LEFT] or teclas[pygame.K_a]
@@ -257,7 +273,7 @@ class Nave:
     def tentar_atirar(self):
         if self.cooldown_tiro <= 0:
             self.cooldown_tiro = 10
-            return Tiro(self.x + self.largura - 2, self.y + self.altura / 2 - 2)
+            return Tiro(self.x + self.largura - 9, self.y + self.altura / 2 - 6)
         return None
 
     def tomar_dano(self):
@@ -278,11 +294,11 @@ class Tiro:
     def __init__(self, x, y):
         self.x = x
         self.y = y
-        self.vel = 5.0
+        self.vel = 15.0
 
     @property
     def retangulo(self):
-        return pygame.Rect(int(self.x), int(self.y), 8, 4)
+        return pygame.Rect(int(self.x), int(self.y), 24, 12)
 
     def atualizar(self):
         self.x += self.vel
@@ -299,7 +315,7 @@ class TiroInimigo:
 
     @property
     def retangulo(self):
-        return pygame.Rect(int(self.x), int(self.y), 7, 7)
+        return pygame.Rect(int(self.x), int(self.y), 21, 21)
 
     def atualizar(self):
         self.x -= self.velocidade
@@ -309,7 +325,7 @@ class TiroInimigo:
 
 
 class Drone:
-    """Drone alienigena que entra pela direita e tenta alcancar a Antena."""
+    """Drone alienigena que entra pela direita e tenta alcancar a cidade."""
 
     def __init__(self, x, y, configuracao):
         self.x = x
@@ -328,21 +344,21 @@ class Drone:
 
     @property
     def retangulo(self):
-        largura = {"verde": 26, "violeta": 28, "vermelho": 27}[self.tipo]
-        altura = {"verde": 16, "violeta": 17, "vermelho": 17}[self.tipo]
-        return pygame.Rect(int(self.x) + 3, int(self.y) + 3, largura - 6, altura - 6)
+        largura = {"verde": 78, "violeta": 84, "vermelho": 81}[self.tipo]
+        altura = {"verde": 48, "violeta": 51, "vermelho": 51}[self.tipo]
+        return pygame.Rect(int(self.x) + 9, int(self.y) + 9, largura - 18, altura - 18)
 
     def atualizar(self):
         self.x -= self.velocidade
         self.fase += 0.045
         self.y = self.y_base + math.sin(self.fase) * self.amplitude
-        self.y = max(19, min(151, self.y))
+        self.y = max(LIMITE_NAVE_CIMA, min(LIMITE_NAVE_BAIXO - 45, self.y))
         self.cooldown_tiro = max(0, self.cooldown_tiro - 1)
 
     def tentar_atirar(self):
-        if self.x < LARGURA_LOGICA + 3 and self.cooldown_tiro <= 0:
+        if self.x < LARGURA + 9 and self.cooldown_tiro <= 0:
             self.cooldown_tiro = random.randint(*self.intervalo_tiro)
-            return TiroInimigo(self.x + 1, self.y + 6, self.velocidade_tiro)
+            return TiroInimigo(self.x + 3, self.y + 18, self.velocidade_tiro)
         return None
 
     def desenhar(self, tela, sprites, tempo):
@@ -358,7 +374,7 @@ class Explosao:
         self.vida = 12 if pequena else 18
         self.max_vida = self.vida
         self.particulas = [
-            (random.uniform(0, math.tau), random.uniform(0.7, 2.2), random.choice((1, 1, 2)))
+            (random.uniform(0, math.tau), random.uniform(0.7, 2.2), random.choice((2, 3, 5)))
             for _ in range(10 if pequena else 16)
         ]
 
@@ -369,12 +385,13 @@ class Explosao:
         progresso = 1 - self.vida / self.max_vida
         cor = CORES["explosao"] if self.vida > self.max_vida // 3 else CORES["amarelo"]
         for angulo, velocidade, tamanho in self.particulas:
-            distancia = progresso * velocidade * 12
+            distancia = progresso * velocidade * 36
             x = int(self.x + math.cos(angulo) * distancia)
             y = int(self.y + math.sin(angulo) * distancia)
             pygame.draw.rect(tela, cor, (x, y, tamanho, tamanho))
         if self.vida > self.max_vida // 2:
-            pygame.draw.rect(tela, (255, 240, 184), (int(self.x) - 1, int(self.y) - 1, 3, 3))
+            pygame.draw.rect(tela, (255, 240, 184),
+                             (int(self.x) - 3, int(self.y) - 3, 9, 9))
 
 
 class Botao:
@@ -394,19 +411,19 @@ class Botao:
 
     def desenhar(self, tela, fonte):
         cor = self.cor_suspensa if self.suspenso else self.cor
-        pygame.draw.rect(tela, cor, self.retangulo, border_radius=3)
-        pygame.draw.rect(tela, CORES["painel_borda"], self.retangulo, 1, border_radius=3)
+        pygame.draw.rect(tela, cor, self.retangulo, border_radius=12)
+        pygame.draw.rect(tela, CORES["painel_borda"], self.retangulo, 2, border_radius=12)
         texto = fonte.render(self.texto, True, CORES["texto"])
         tela.blit(texto, texto.get_rect(center=self.retangulo.center))
 
 
 def desenhar_coracao(tela, x, y, preenchido):
     cor = CORES["vermelho"] if preenchido else CORES["vermelho_apagado"]
-    pygame.draw.rect(tela, cor, (x + 1, y, 2, 2))
-    pygame.draw.rect(tela, cor, (x + 4, y, 2, 2))
-    pygame.draw.rect(tela, cor, (x, y + 2, 7, 3))
-    pygame.draw.rect(tela, cor, (x + 1, y + 5, 5, 1))
-    pygame.draw.rect(tela, cor, (x + 2, y + 6, 3, 1))
+    pygame.draw.circle(tela, cor, (x, y), 8)
+    pygame.draw.circle(tela, cor, (x + 16, y), 8)
+    pygame.draw.polygon(tela, cor, [(x - 8, y + 6), (x + 24, y + 6), (x + 8, y + 20)])
+    if preenchido:
+        pygame.draw.circle(tela, CORES["texto"], (x + 4, y - 4), 3)
 
 
 class Jogo:
@@ -425,24 +442,26 @@ class Jogo:
                 pygame.display.set_icon(pygame.image.load(icone))
             except pygame.error:
                 pass
-        self.canvas = pygame.Surface((LARGURA_LOGICA, ALTURA_LOGICA))
         self.relogio = pygame.time.Clock()
-        self.fonte_mini = pygame.font.Font(None, 7)
-        self.fonte_pequena = pygame.font.Font(None, 9)
-        self.fonte_media = pygame.font.Font(None, 12)
-        self.fonte_titulo = pygame.font.Font(None, 22)
-        self.fonte_grande = pygame.font.Font(None, 28)
-        self.fonte_contagem = pygame.font.Font(None, 40)
+        self.fonte_mini = pygame.font.Font(None, 16)
+        self.fonte_pequena = pygame.font.Font(None, 20)
+        self.fonte_media = pygame.font.Font(None, 28)
+        self.fonte_titulo = pygame.font.Font(None, 44)
+        self.fonte_grande = pygame.font.Font(None, 60)
+        self.fonte_contagem = pygame.font.Font(None, 120)
         self.sprites = carregar_sprites()
         self.sons = carregar_sons()
         self.mudo = False
         self.iniciar_musica()
         self.ceu = self.gerar_ceu()
-        self.estrelas = [Estrela() for _ in range(62)]
-        self.serras = CamadaParallax(gerar_serras(), 0.12)
-        self.cidade = CamadaParallax(gerar_cidade(), 0.40)
-        self.frente = CamadaParallax(gerar_primeiro_plano(), 0.85)
+        self.estrelas = [Estrela() for _ in range(80)]
+        self.serras = CamadaParallax(gerar_serras(), 0.36)
+        self.cidade = CamadaParallax(gerar_cidade(), 1.2)
+        self.frente = CamadaParallax(gerar_primeiro_plano(), 2.55)
         self.linhas_velocidade = []
+        self.hud_superficie = pygame.Surface((LARGURA, 42), pygame.SRCALPHA)
+        self.hud_superficie.fill((9, 14, 35, 190))
+        self.alerta_superficie = self.gerar_alerta_superficie()
         self.estado = "splash"
         self.tempo = 0
         self.teclas = pygame.key.get_pressed()
@@ -450,18 +469,28 @@ class Jogo:
         self.resetar_partida()
 
     def gerar_ceu(self):
-        ceu = pygame.Surface((LARGURA_LOGICA, ALTURA_LOGICA))
-        for y in range(ALTURA_LOGICA):
-            fator = y / (ALTURA_LOGICA - 1)
+        ceu = pygame.Surface((LARGURA, ALTURA))
+        for y in range(ALTURA):
+            fator = y / (ALTURA - 1)
             cor = tuple(
                 int(a + (b - a) * fator)
                 for a, b in zip(CORES["ceu_topo"], CORES["ceu_base"])
             )
-            pygame.draw.line(ceu, cor, (0, y), (LARGURA_LOGICA, y))
-        pygame.draw.circle(ceu, CORES["lua"], (263, 34), 15)
-        pygame.draw.circle(ceu, CORES["lua_sombra"], (258, 30), 4)
-        pygame.draw.circle(ceu, CORES["lua_sombra"], (269, 39), 3)
+            pygame.draw.line(ceu, cor, (0, y), (LARGURA, y))
+        pygame.draw.circle(ceu, CORES["lua"], (790, 100), 45)
+        pygame.draw.circle(ceu, CORES["lua_sombra"], (774, 90), 12)
+        pygame.draw.circle(ceu, CORES["lua_sombra"], (807, 117), 9)
+        pygame.draw.circle(ceu, CORES["lua_sombra"], (800, 85), 6)
         return ceu
+
+    def gerar_alerta_superficie(self):
+        """Faixa vermelha na borda esquerda quando um drone se aproxima."""
+        superficie = pygame.Surface((180, ALTURA), pygame.SRCALPHA)
+        for x in range(180):
+            alfa = int(110 * (1 - x / 180) ** 2)
+            for y in range(0, ALTURA, 2):
+                superficie.set_at((x, y), (243, 82, 82, alfa))
+        return superficie
 
     def iniciar_musica(self):
         try:
@@ -489,12 +518,16 @@ class Jogo:
 
     def criar_botoes(self):
         self.botoes_menu = [
-            Botao("DEFENDER A ANTENA", 84, 119, 152, 22, CORES["botao"], CORES["botao_suspenso"], self.iniciar_partida),
-            Botao("SAIR", 84, 146, 152, 20, CORES["botao_sair"], CORES["botao_sair_suspenso"], self.sair),
+            Botao("DEFENDER ESTACAO AURORA", 310, 350, 340, 54,
+                  CORES["botao"], CORES["botao_suspenso"], self.iniciar_partida),
+            Botao("SAIR", 310, 418, 340, 54,
+                  CORES["botao_sair"], CORES["botao_sair_suspenso"], self.sair),
         ]
         self.botoes_fim = [
-            Botao("TENTAR DE NOVO", 84, 121, 152, 21, CORES["botao"], CORES["botao_suspenso"], self.iniciar_partida),
-            Botao("VOLTAR AO MENU", 84, 147, 152, 19, CORES["botao_sair"], CORES["botao_sair_suspenso"], self.voltar_menu),
+            Botao("TENTAR DE NOVO", 310, 362, 340, 54,
+                  CORES["botao"], CORES["botao_suspenso"], self.iniciar_partida),
+            Botao("VOLTAR AO MENU", 310, 430, 340, 54,
+                  CORES["botao_sair"], CORES["botao_sair_suspenso"], self.voltar_menu),
         ]
 
     def sair(self):
@@ -525,8 +558,8 @@ class Jogo:
         self.contador = 110
         self.drones = []
         for indice in range(configuracao["n"]):
-            x = LARGURA_LOGICA + 14 + indice * 24
-            y = random.randint(27, 139)
+            x = LARGURA + 42 + indice * 70
+            y = random.randint(80, 430)
             self.drones.append(Drone(x, y, configuracao))
         self.som("onda")
 
@@ -545,9 +578,6 @@ class Jogo:
             self.desenhar()
             pygame.display.flip()
         pygame.quit()
-
-    def posicao_logica(self, posicao):
-        return posicao[0] // ESCALA, posicao[1] // ESCALA
 
     def tratar_eventos(self):
         for evento in pygame.event.get():
@@ -578,7 +608,7 @@ class Jogo:
                 if evento.key == pygame.K_m:
                     self.alternar_mudo()
             elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
-                self.clicar(self.posicao_logica(evento.pos))
+                self.clicar(evento.pos)
 
     def clicar(self, posicao):
         if self.estado == "splash":
@@ -600,9 +630,9 @@ class Jogo:
         self.frente.atualizar()
         if self.estado == "jogo" and self.onda_fase == "ativa" and not self.pausado:
             if random.random() < 0.16:
-                self.linhas_velocidade.append([LARGURA_LOGICA, random.randint(23, 157), random.randint(5, 15)])
+                self.linhas_velocidade.append([LARGURA, random.randint(70, 470), random.randint(15, 45)])
         for linha in self.linhas_velocidade[:]:
-            linha[0] -= 2.4
+            linha[0] -= 7.2
             if linha[0] + linha[2] < 0:
                 self.linhas_velocidade.remove(linha)
 
@@ -610,15 +640,13 @@ class Jogo:
         self.tempo += 1
         self.atualizar_cenario()
         if self.estado == "menu":
-            mouse = self.posicao_logica(pygame.mouse.get_pos())
             for botao in self.botoes_menu:
-                botao.atualizar(mouse)
+                botao.atualizar(pygame.mouse.get_pos())
         elif self.estado == "jogo":
             self.atualizar_jogo()
         elif self.estado in ("vitoria", "derrota"):
-            mouse = self.posicao_logica(pygame.mouse.get_pos())
             for botao in self.botoes_fim:
-                botao.atualizar(mouse)
+                botao.atualizar(pygame.mouse.get_pos())
 
     def atualizar_jogo(self):
         if self.pausado:
@@ -674,20 +702,20 @@ class Jogo:
     def atualizar_tiros(self):
         for tiro in self.tiros[:]:
             tiro.atualizar()
-            if tiro.x > LARGURA_LOGICA + 10:
+            if tiro.x > LARGURA + 30:
                 self.tiros.remove(tiro)
                 continue
             for drone in self.drones[:]:
                 if tiro.retangulo.colliderect(drone.retangulo):
                     self.tiros.remove(tiro)
                     self.drones.remove(drone)
-                    self.explosoes.append(Explosao(drone.x + 12, drone.y + 8))
+                    self.explosoes.append(Explosao(drone.x + 36, drone.y + 24))
                     self.pontos += PONTOS_POR_ABATE
                     self.som("explosao")
                     break
         for tiro in self.tiros_inimigos[:]:
             tiro.atualizar()
-            if tiro.x < -10:
+            if tiro.x < -30:
                 self.tiros_inimigos.remove(tiro)
             elif tiro.retangulo.colliderect(self.nave.retangulo):
                 self.tiros_inimigos.remove(tiro)
@@ -702,35 +730,26 @@ class Jogo:
                 self.som("tiro_inimigo")
             if drone.retangulo.colliderect(self.nave.retangulo):
                 self.drones.remove(drone)
-                self.explosoes.append(Explosao(drone.x + 12, drone.y + 8))
+                self.explosoes.append(Explosao(drone.x + 36, drone.y + 24))
                 self.aplicar_dano_na_nave(drone.x, drone.y)
-            elif drone.x < ANTENA_X:
+            elif drone.x < LIMITE_ESCAPE_DRONE:
                 self.drones.remove(drone)
-                self.explosoes.append(Explosao(ANTENA_X - 9, 145))
+                self.explosoes.append(Explosao(16, drone.y + 24))
                 self.nave.vida -= 1
                 self.som("dano")
                 self.tempo_chiado = 36
-                self.aviso = "A ANTENA FOI ATINGIDA!"
+                self.aviso = "O DRONE ALCANCOU A CIDADE!"
                 self.aviso_tempo = 70
 
     def desenhar_cenario(self):
-        self.canvas.blit(self.ceu, (0, 0))
+        self.tela.blit(self.ceu, (0, 0))
         for estrela in self.estrelas:
-            estrela.desenhar(self.canvas)
-        self.serras.desenhar(self.canvas)
-        self.cidade.desenhar(self.canvas)
+            estrela.desenhar(self.tela)
+        self.serras.desenhar(self.tela)
+        self.cidade.desenhar(self.tela)
         for x, y, tamanho in self.linhas_velocidade:
-            pygame.draw.line(self.canvas, (94, 127, 181), (int(x), y), (int(x + tamanho), y))
-        self.frente.desenhar(self.canvas)
-
-        # Ondas do sinal visiveis: a Antena e o motivo da chegada dos inimigos.
-        for indice in range(3):
-            raio = 14 + (self.tempo * 2 + indice * 21) % 66
-            cor = (73, 157, 205) if indice != 2 else (112, 207, 220)
-            pygame.draw.arc(self.canvas, cor, (15 - raio, 142 - raio, raio * 2, raio * 2), -math.pi / 2, math.pi / 2, 1)
-        self.canvas.blit(self.sprites["antena"], (4, 128))
-        if (self.tempo // 18) % 2 == 0:
-            pygame.draw.rect(self.canvas, (255, 84, 82), (17, 134, 2, 2))
+            pygame.draw.line(self.tela, (94, 127, 181), (int(x), y), (int(x + tamanho), y))
+        self.frente.desenhar(self.tela)
 
     def desenhar(self):
         self.desenhar_cenario()
@@ -742,117 +761,168 @@ class Jogo:
             self.desenhar_jogo()
         else:
             self.desenhar_fim()
-        pygame.transform.scale(self.canvas, (LARGURA, ALTURA), self.tela)
 
     def texto_centralizado(self, texto, fonte, cor, y, sombra=True):
         imagem = fonte.render(texto, True, cor)
-        retangulo = imagem.get_rect(center=(LARGURA_LOGICA // 2, y))
+        retangulo = imagem.get_rect(center=(LARGURA // 2, y))
         if sombra:
             escuro = fonte.render(texto, True, CORES["texto_sombra"])
-            self.canvas.blit(escuro, retangulo.move(1, 1))
-        self.canvas.blit(imagem, retangulo)
+            self.tela.blit(escuro, retangulo.move(2, 2))
+        self.tela.blit(imagem, retangulo)
 
     def desenhar_splash(self):
-        self.texto_centralizado(TITULO.upper(), self.fonte_titulo, CORES["texto"], 47)
-        self.texto_centralizado("SERENOPOLIS DO NORTE PRECISA DE VOCE", self.fonte_pequena, CORES["amarelo"], 68)
-        self.texto_centralizado("TRABALHO DE LINGUAGEM DE PROGRAMACAO - UNINTER", self.fonte_mini, CORES["texto"], 91)
+        tamanho = int(56 + 12 * math.sin(self.tempo / 42))
+        fonte_titulo = pygame.font.Font(None, max(44, tamanho))
+        titulo = fonte_titulo.render(TITULO.upper(), True, CORES["texto"])
+        sombra = fonte_titulo.render(TITULO.upper(), True, CORES["texto_sombra"])
+        ret = titulo.get_rect(center=(LARGURA // 2, 200))
+        self.tela.blit(sombra, ret.move(3, 3))
+        self.tela.blit(titulo, ret)
+        self.texto_centralizado("ESTACAO AURORA PRECISA DE VOCE",
+                                self.fonte_media, CORES["amarelo"], 262)
+        self.texto_centralizado("TRABALHO DE LINGUAGEM DE PROGRAMACAO - UNINTER",
+                                self.fonte_pequena, CORES["texto"], 300)
         if (self.tempo // 28) % 2 == 0:
-            self.texto_centralizado("CLIQUE OU ESPACO PARA CONTINUAR", self.fonte_pequena, CORES["texto"], 153)
+            self.texto_centralizado("CLIQUE OU ESPACO PARA CONTINUAR",
+                                    self.fonte_media, CORES["texto"], 460)
 
     def desenhar_menu(self):
-        self.texto_centralizado(TITULO.upper(), self.fonte_titulo, CORES["texto"], 31)
-        self.texto_centralizado("SHOOTER HORIZONTAL PIXEL ART", self.fonte_pequena, CORES["amarelo"], 48)
-        painel = pygame.Rect(60, 59, 200, 50)
-        pygame.draw.rect(self.canvas, CORES["painel"], painel, border_radius=3)
-        pygame.draw.rect(self.canvas, CORES["painel_borda"], painel, 1, border_radius=3)
+        self.texto_centralizado(TITULO.upper(), self.fonte_titulo, CORES["texto"], 82)
+        self.texto_centralizado("SOBREVIVA AS TRES ONDAS DE DRONES",
+                                self.fonte_media, CORES["amarelo"], 122)
+        self.texto_centralizado("NIVALDO: 'Eu so queria consertar o radio do tempo...'",
+                                self.fonte_pequena, CORES["texto"], 146, False)
+        painel = pygame.Rect(230, 166, 500, 158)
+        superficie = pygame.Surface(painel.size, pygame.SRCALPHA)
+        superficie.fill((12, 16, 44, 205))
+        self.tela.blit(superficie, painel.topleft)
+        pygame.draw.rect(self.tela, CORES["painel_borda"], painel, 2, border_radius=8)
+        self.texto_centralizado("RADIO COMUNITARIO DE ESTACAO AURORA",
+                                self.fonte_mini, CORES["amarelo"], 186, False)
         comandos = (
-            "WASD / SETAS: MOVER", "ESPACO: PULSO", "P: PAUSA  M: MUDO", "DRONES VEM DA DIREITA",
+            "WASD / SETAS: MOVER",
+            "ESPACO: CANHAO DE PULSO",
+            "DRONES QUE PASSAREM ATINGEM A CIDADE",
+            "P: PAUSA   M: MUDO",
         )
         for indice, linha in enumerate(comandos):
-            self.texto_centralizado(linha, self.fonte_pequena, CORES["texto"], 68 + indice * 10, False)
+            self.texto_centralizado(linha, self.fonte_media, CORES["texto"], 216 + indice * 30, False)
         for botao in self.botoes_menu:
-            botao.desenhar(self.canvas, self.fonte_media)
+            botao.desenhar(self.tela, self.fonte_media)
 
     def desenhar_jogo(self):
         for drone in self.drones:
-            drone.desenhar(self.canvas, self.sprites, self.tempo)
+            drone.desenhar(self.tela, self.sprites, self.tempo)
         for tiro in self.tiros_inimigos:
-            tiro.desenhar(self.canvas, self.sprites["tiro_inimigo"])
+            tiro.desenhar(self.tela, self.sprites["tiro_inimigo"])
         for explosao in self.explosoes:
-            explosao.desenhar(self.canvas)
-        self.nave.desenhar(self.canvas, self.tempo)
+            explosao.desenhar(self.tela)
+        self.nave.desenhar(self.tela, self.tempo)
         for tiro in self.tiros:
-            tiro.desenhar(self.canvas, self.sprites["tiro_jogador"])
+            tiro.desenhar(self.tela, self.sprites["tiro_jogador"])
         self.desenhar_hud()
+        self.desenhar_alerta_cidade()
         self.desenhar_banner()
+        if self.onda_fase == "mensagem":
+            self.desenhar_estatica_leve()
         if self.onda_fase == "contagem":
             numero = max(1, 1 + self.contador // 25)
-            self.texto_centralizado(str(numero), self.fonte_contagem, CORES["verde"] if numero == 1 else CORES["amarelo"], 88)
+            self.texto_centralizado(str(numero), self.fonte_contagem,
+                                    CORES["verde"] if numero == 1 else CORES["amarelo"], 250)
         if self.aviso_tempo > 0:
-            self.texto_centralizado(self.aviso, self.fonte_pequena, CORES["vermelho"], 160)
+            self.texto_centralizado(self.aviso, self.fonte_media, CORES["vermelho"], 496)
         if self.tempo_chiado > 0:
             self.desenhar_chiado()
         if self.pausado:
             self.desenhar_pausa()
 
     def desenhar_hud(self):
-        pygame.draw.rect(self.canvas, (9, 14, 35), (0, 0, LARGURA_LOGICA, 15))
-        pygame.draw.line(self.canvas, CORES["painel_borda"], (0, 14), (LARGURA_LOGICA, 14))
+        self.tela.blit(self.hud_superficie, (0, 0))
         for indice in range(VIDA_MAX):
-            desenhar_coracao(self.canvas, 4 + indice * 9, 4, indice < self.nave.vida)
-        sinal = self.fonte_pequena.render(f"SINAL {self.pontos}", True, CORES["texto"])
-        self.canvas.blit(sinal, (35, 4))
-        onda = self.fonte_pequena.render(f"ONDA {self.onda_atual}/3", True, CORES["texto"])
-        self.canvas.blit(onda, onda.get_rect(center=(171, 8)))
-        restantes = self.fonte_pequena.render(f"DRONES {len(self.drones)}", True, CORES["texto"])
-        self.canvas.blit(restantes, restantes.get_rect(topright=(315, 4)))
-        self.texto_centralizado("PROTEJA A ANTENA DE SERENOPOLIS", self.fonte_mini, CORES["texto"], 175, False)
+            desenhar_coracao(self.tela, 24 + indice * 40, 22, indice < self.nave.vida)
+        pontos = self.fonte_media.render(f"PONTOS {self.pontos}", True, CORES["texto"])
+        self.tela.blit(pontos, pontos.get_rect(midleft=(150, 22)))
+        onda = self.fonte_media.render(f"ONDA {self.onda_atual}/3", True, CORES["amarelo"])
+        self.tela.blit(onda, onda.get_rect(center=(LARGURA // 2, 22)))
+        restantes = self.fonte_media.render(f"DRONES {len(self.drones)}", True, CORES["texto"])
+        self.tela.blit(restantes, restantes.get_rect(midright=(LARGURA - 24, 22)))
+        self.texto_centralizado("ELIMINE TODOS OS DRONES DE CADA ONDA",
+                                self.fonte_mini, CORES["texto"], 526, False)
 
     def desenhar_banner(self):
         if self.onda_fase == "mensagem":
-            titulo = f"ONDA {self.onda_atual}/3"
-            fala = "NIVALDO: " + MENSAGENS[self.onda_atual - 1]
+            titulo, falas = DIALOGOS[self.onda_atual - 1]
         elif self.onda_fase == "pausa":
             titulo = f"ONDA {self.onda_atual} ELIMINADA"
-            fala = "O CHIADO ESTA AUMENTANDO..."
+            falas = ("PREPARE-SE...", "O CHIADO AUMENTA DE NOVO.")
         else:
             return
-        painel = pygame.Rect(43, 70, 234, 31)
-        pygame.draw.rect(self.canvas, CORES["painel"], painel, border_radius=3)
-        pygame.draw.rect(self.canvas, CORES["amarelo"], painel, 1, border_radius=3)
-        self.texto_centralizado(titulo, self.fonte_media, CORES["amarelo"], 79, False)
-        self.texto_centralizado(fala, self.fonte_pequena, CORES["texto"], 91, False)
+        painel = pygame.Rect(180, 174, 600, 116)
+        superficie = pygame.Surface(painel.size, pygame.SRCALPHA)
+        superficie.fill((12, 16, 44, 215))
+        self.tela.blit(superficie, painel.topleft)
+        pygame.draw.rect(self.tela, CORES["amarelo"], painel, 2, border_radius=10)
+        self.texto_centralizado(">> TRANSMISSAO RECEBIDA", self.fonte_mini,
+                                CORES["verde"], 190, False)
+        self.texto_centralizado(titulo, self.fonte_media, CORES["amarelo"], 216, False)
+        self.texto_centralizado(falas[0], self.fonte_pequena, CORES["texto"], 246, False)
+        self.texto_centralizado(falas[1], self.fonte_pequena, CORES["texto"], 268, False)
 
     def desenhar_chiado(self):
-        filtro = pygame.Surface((LARGURA_LOGICA, ALTURA_LOGICA), pygame.SRCALPHA)
-        filtro.fill((255, 30, 30, 24))
-        for y in range(17, ALTURA_LOGICA, 3):
+        superficie = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+        superficie.fill((255, 30, 30, 18))
+        for y in range(50, ALTURA, 6):
             if random.random() < 0.55:
-                pygame.draw.line(filtro, (255, 255, 255, random.randint(30, 90)), (0, y), (LARGURA_LOGICA, y))
-        self.canvas.blit(filtro, (0, 0))
+                pygame.draw.line(superficie, (255, 255, 255, random.randint(30, 90)),
+                                 (0, y), (LARGURA, y))
+        self.tela.blit(superficie, (0, 0))
+
+    def desenhar_alerta_cidade(self):
+        """Alerta de borda quando um drone se aproxima da cidade."""
+        if not any(drone.x < 240 for drone in self.drones):
+            return
+        self.tela.blit(self.alerta_superficie, (0, 0))
+        if (self.tempo // 20) % 2 == 0:
+            self.texto_centralizado("INVASOR PROXIMO DA CIDADE",
+                                    self.fonte_pequena, CORES["vermelho"], 64)
+
+    def desenhar_estatica_leve(self):
+        """Interferencia suave durante a chegada de uma nova onda."""
+        superficie = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+        for y in range(40, ALTURA, 8):
+            if random.random() < 0.3:
+                pygame.draw.line(superficie, (255, 255, 255, random.randint(18, 45)),
+                                 (0, y), (LARGURA, y))
+        self.tela.blit(superficie, (0, 0))
 
     def desenhar_pausa(self):
-        filtro = pygame.Surface((LARGURA_LOGICA, ALTURA_LOGICA), pygame.SRCALPHA)
-        filtro.fill((0, 0, 0, 145))
-        self.canvas.blit(filtro, (0, 0))
-        self.texto_centralizado("PAUSA", self.fonte_grande, CORES["amarelo"], 82)
-        self.texto_centralizado("P: CONTINUAR  ESC: MENU", self.fonte_pequena, CORES["texto"], 101)
+        escurecer = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+        escurecer.fill((0, 0, 0, 145))
+        self.tela.blit(escurecer, (0, 0))
+        self.texto_centralizado("PAUSA", self.fonte_grande, CORES["amarelo"], 230)
+        self.texto_centralizado("P: CONTINUAR   ESC: MENU", self.fonte_media, CORES["texto"], 280)
 
     def desenhar_fim(self):
-        filtro = pygame.Surface((LARGURA_LOGICA, ALTURA_LOGICA), pygame.SRCALPHA)
-        filtro.fill((0, 0, 0, 160))
-        self.canvas.blit(filtro, (0, 0))
+        escurecer = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+        escurecer.fill((0, 0, 0, 160))
+        self.tela.blit(escurecer, (0, 0))
         vitoria = self.estado == "vitoria"
-        self.texto_centralizado("VITORIA!" if vitoria else "DERROTA", self.fonte_grande, CORES["verde"] if vitoria else CORES["vermelho"], 43)
+        self.texto_centralizado("VITORIA!" if vitoria else "DERROTA",
+                                self.fonte_grande,
+                                CORES["verde"] if vitoria else CORES["vermelho"], 130)
         linhas = (
-            ("OS ALIENS DESCOBRIRAM QUE ERA SO CHIADO.", "A ANTENA DE SERENOPOLIS ESTA SALVA.", f"SINAL RECUPERADO: {self.pontos}")
+            ("OS ALIENS DESCOBRIRAM QUE ERA SO CHIADO.",
+             "NIVALDO: 'Et Bilu, o conhecimento era so isso: radio velho.'",
+             f"PONTOS: {self.pontos}")
             if vitoria else
-            ("OS ALIENS ALCANCARAM A ANTENA.", "AGORA A CIDADE SO RECEBE SINAL DE OUTRO PLANETA.", f"SINAL RECUPERADO: {self.pontos}")
+            ("OS ALIENS ALCANCARAM ESTACAO AURORA.",
+             "NIVALDO: 'Eu so queria consertar o radio do tempo...'",
+             f"PONTOS: {self.pontos}")
         )
         for indice, linha in enumerate(linhas):
-            self.texto_centralizado(linha, self.fonte_pequena, CORES["texto"], 72 + indice * 12)
+            self.texto_centralizado(linha, self.fonte_media, CORES["texto"], 200 + indice * 36)
         for botao in self.botoes_fim:
-            botao.desenhar(self.canvas, self.fonte_media)
+            botao.desenhar(self.tela, self.fonte_media)
 
 
 def _registrar(mensagem):
@@ -883,13 +953,13 @@ def executar_selftest():
         frames += 1
         teclas[pygame.K_w] = teclas[pygame.K_s] = False
         if jogo.drones:
-            # O drone mais proximo da Antena e o mais urgente no shooter lateral.
+            # O drone mais proximo da cidade e o mais urgente no shooter lateral.
             alvo = min(jogo.drones, key=lambda drone: drone.x)
             centro_nave = jogo.nave.y + jogo.nave.altura / 2
-            centro_alvo = alvo.y + 8
-            if centro_alvo < centro_nave - 2:
+            centro_alvo = alvo.y + 24
+            if centro_alvo < centro_nave - 6:
                 teclas[pygame.K_w] = True
-            elif centro_alvo > centro_nave + 2:
+            elif centro_alvo > centro_nave + 6:
                 teclas[pygame.K_s] = True
         if frames == 180:
             jogo.pausado = True

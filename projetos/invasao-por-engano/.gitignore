@@ -10,7 +10,7 @@ dist/
 *.spec
 
 # Empacotamento
-OperacaoSinalPerdido.zip
+*.zip
 
 # Sistema
 Thumbs.db
