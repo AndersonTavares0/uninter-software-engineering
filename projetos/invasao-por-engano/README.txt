@@ -84,6 +84,14 @@ Alternativa (para quem tem Python instalado):
   pip install pygame
   python jogo.py
 
+COMO O EXECUTÁVEL FOI GERADO
+----------------------------
+O executável foi empacotado para Windows com PyInstaller, sem abrir
+uma janela de console. O comando utilizado foi:
+
+  pyinstaller --onefile --noconsole --name InvasaoPorEngano ^
+    --icon assets/icone.ico --add-data "assets;assets" jogo.py
+
 DICAS DE APRESENTAÇÃO
 ---------------------
 - Use as setas para mostrar o movimento e o ESPAÇO para o tiro.
