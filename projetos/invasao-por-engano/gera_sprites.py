@@ -2,9 +2,9 @@
 """Gera sprites pixel art originais para Invasao Por Engano.
 
 Os desenhos sao criados em resolucao baixa e ampliados pelo jogo sem
-suavizacao. Eles foram feitos para a historia de Estacao Aurora e nao
-reutilizam assets de terceiros: CraftPix serviu somente como referencia
-de genero.
+suavizacao. A identidade visual e de oficina de radio retrofuturista:
+Cleberson pilota sucata de manutencao e os inimigos sao aparelhos alienigenas
+de interferencia, nao naves de guerra genericas.
 """
 
 import os
@@ -36,131 +36,125 @@ def salvar(nome, superficie):
 
 
 def nave(frame):
-    """Nave de manutencao assimetrica de Cleberson, voltada para a direita."""
+    """Veiculo-oficina assimetrico de Cleberson, nao uma nave de combate."""
     superficie = pygame.Surface((34, 20), pygame.SRCALPHA)
     chama = 4 if frame else 2
-    pygame.draw.rect(superficie, LARANJA, (1, 5, chama, 3))
-    pygame.draw.rect(superficie, CHAMA, (0, 6, chama, 1))
-    pygame.draw.rect(superficie, LARANJA, (1, 14, chama, 3))
-    pygame.draw.rect(superficie, CHAMA, (0, 15, chama, 1))
-    pygame.draw.polygon(superficie, CONTORNO,
-                        [(7, 6), (18, 3), (29, 6), (33, 10), (28, 14),
-                         (18, 17), (7, 14), (11, 10)])
-    pygame.draw.polygon(superficie, ACO,
-                        [(9, 7), (19, 5), (28, 7), (30, 10), (26, 12),
-                         (18, 15), (9, 13), (13, 10)])
-    pygame.draw.polygon(superficie, ACO_ESCURO, [(8, 6), (14, 1), (18, 3), (15, 8)])
-    pygame.draw.polygon(superficie, ACO_ESCURO, [(10, 13), (18, 15), (15, 19), (7, 16)])
-    pygame.draw.ellipse(superficie, CONTORNO, (17, 2, 10, 7))
-    pygame.draw.ellipse(superficie, VIDRO, (18, 3, 8, 5))
-    pygame.draw.rect(superficie, VIDRO_CLARO, (20, 3, 4, 1))
-    pygame.draw.line(superficie, FITA, (12, 8), (15, 13), 2)
-    pygame.draw.circle(superficie, VERMELHO, (16, 2), 1)
-    pygame.draw.circle(superficie, BRANCO, (27, 10), 1)
-    pygame.draw.rect(superficie, CONTORNO, (29, 8, 5, 4))
-    pygame.draw.rect(superficie, ACO_CLARO, (30, 9, 4, 2))
+    pygame.draw.rect(superficie, LARANJA, (1, 6, chama, 3))
+    pygame.draw.rect(superficie, CHAMA, (0, 7, chama, 1))
+    pygame.draw.rect(superficie, LARANJA, (2, 14, chama + 1, 3))
+    pygame.draw.rect(superficie, CHAMA, (1, 15, chama, 1))
+    # Corpo de carrinho de manutencao com frente quadrada e traseira baixa.
+    pygame.draw.rect(superficie, CONTORNO, (7, 7, 24, 10))
+    pygame.draw.rect(superficie, ACO, (8, 8, 22, 8))
+    pygame.draw.rect(superficie, ACO_CLARO, (21, 9, 8, 2))
+    pygame.draw.rect(superficie, ACO_ESCURO, (9, 13, 12, 3))
+    # Cabine deslocada e carretel de cabo no teto.
+    pygame.draw.rect(superficie, CONTORNO, (12, 2, 10, 7))
+    pygame.draw.rect(superficie, VIDRO, (14, 3, 7, 4))
+    pygame.draw.rect(superficie, VIDRO_CLARO, (15, 3, 4, 1))
+    pygame.draw.circle(superficie, FITA, (27, 4), 4)
+    pygame.draw.circle(superficie, CONTORNO, (27, 4), 2)
+    pygame.draw.line(superficie, FITA, (27, 1), (31, 0), 1)
+    # Farol e fita isolante visiveis na lateral.
+    pygame.draw.circle(superficie, BRANCO, (30, 12), 2)
+    pygame.draw.line(superficie, FITA, (10, 8), (14, 16), 2)
+    pygame.draw.rect(superficie, CONTORNO, (30, 9, 4, 5))
+    pygame.draw.rect(superficie, ACO_CLARO, (31, 10, 3, 2))
     return superficie
 
 
 def drone_verde(frame):
-    """Drone explorador: disco arredondado, pequeno e veloz."""
+    """Sonda alienigena: um sintonizador flutuante com dois pes."""
     base = (100, 190, 92)
     claro = (176, 240, 145)
     escuro = (47, 110, 67)
     superficie = pygame.Surface((26, 16), pygame.SRCALPHA)
-    pygame.draw.ellipse(superficie, CONTORNO, (3, 6, 20, 7))
-    pygame.draw.ellipse(superficie, base, (4, 7, 18, 5))
-    pygame.draw.ellipse(superficie, CONTORNO, (9, 2, 9, 8))
-    pygame.draw.ellipse(superficie, claro, (10, 3, 7, 6))
-    pygame.draw.rect(superficie, escuro, (5, 10, 4, 3))
-    pygame.draw.rect(superficie, escuro, (17, 10, 4, 3))
-    pygame.draw.circle(superficie, BRANCO if frame else VERMELHO, (13, 12), 1)
-    pygame.draw.rect(superficie, claro, (2, 8, 3, 2))
+    pygame.draw.rect(superficie, CONTORNO, (4, 4, 18, 9))
+    pygame.draw.rect(superficie, base, (5, 5, 16, 7))
+    pygame.draw.rect(superficie, claro, (7, 6, 6, 2))
+    pygame.draw.rect(superficie, escuro, (15, 8, 5, 3))
+    pygame.draw.circle(superficie, BRANCO if frame else VERMELHO, (18, 6), 1)
+    pygame.draw.line(superficie, escuro, (7, 13), (5, 16), 1)
+    pygame.draw.line(superficie, escuro, (19, 13), (21, 16), 1)
+    pygame.draw.rect(superficie, claro, (1, 7, 4, 2))
+    pygame.draw.line(superficie, claro, (22, 4), (25, 1), 1)
     return superficie
 
 
 def drone_violeta(frame):
-    """Drone oscilante: asas varridas e nucleo violeta."""
+    """Interferidor violeta: toca-fitas alienigena com bobinas expostas."""
     base = (151, 105, 215)
     claro = (211, 175, 250)
     escuro = (76, 48, 128)
     superficie = pygame.Surface((28, 17), pygame.SRCALPHA)
-    pygame.draw.polygon(
-        superficie, CONTORNO,
-        [(2, 8), (10, 2), (17, 5), (25, 3), (27, 8), (24, 13), (16, 12), (9, 16)],
-    )
-    pygame.draw.polygon(
-        superficie, base,
-        [(3, 8), (11, 3), (17, 6), (24, 4), (26, 8), (23, 12), (16, 11), (9, 15)],
-    )
-    pygame.draw.polygon(superficie, escuro, [(4, 8), (11, 7), (8, 12)])
-    pygame.draw.polygon(superficie, escuro, [(17, 6), (24, 5), (22, 9)])
-    pygame.draw.ellipse(superficie, CONTORNO, (11, 5, 7, 7))
-    pygame.draw.ellipse(superficie, claro, (12, 6, 5, 5))
-    pygame.draw.circle(superficie, BRANCO if frame else claro, (14, 8), 1)
+    pygame.draw.rect(superficie, CONTORNO, (3, 4, 22, 10))
+    pygame.draw.rect(superficie, base, (4, 5, 20, 8))
+    pygame.draw.circle(superficie, escuro, (9, 9), 4)
+    pygame.draw.circle(superficie, claro, (9, 9), 2)
+    pygame.draw.circle(superficie, escuro, (19, 9), 4)
+    pygame.draw.circle(superficie, claro, (19, 9), 2)
+    pygame.draw.rect(superficie, BRANCO if frame else claro, (13, 7, 2, 4))
+    pygame.draw.line(superficie, claro, (4, 4), (1, 1), 1)
+    pygame.draw.line(superficie, claro, (23, 13), (27, 16), 1)
     return superficie
 
 
 def drone_vermelho(frame):
-    """Drone de ataque: silhueta angular com dois canhoes."""
+    """Emissor vermelho: caixa de som alienigena com pulsos laterais."""
     base = (215, 79, 83)
     claro = (255, 153, 143)
     escuro = (126, 41, 55)
     superficie = pygame.Surface((27, 17), pygame.SRCALPHA)
-    pygame.draw.polygon(
-        superficie, CONTORNO,
-        [(1, 8), (8, 3), (20, 3), (26, 8), (20, 14), (8, 14)],
-    )
-    pygame.draw.polygon(
-        superficie, base,
-        [(3, 8), (9, 4), (19, 4), (24, 8), (19, 13), (9, 13)],
-    )
-    pygame.draw.polygon(superficie, escuro, [(7, 5), (13, 8), (7, 12)])
-    pygame.draw.polygon(superficie, claro, [(17, 5), (22, 8), (17, 11)])
+    pygame.draw.rect(superficie, CONTORNO, (3, 2, 20, 14))
+    pygame.draw.rect(superficie, base, (5, 4, 16, 10))
+    pygame.draw.rect(superficie, escuro, (7, 6, 12, 6))
+    onda = 7 if frame else 6
+    pygame.draw.line(superficie, claro, (9, 9), (onda, 6), 1)
+    pygame.draw.line(superficie, claro, (onda, 6), (onda - 1, 12), 1)
     pygame.draw.rect(superficie, CONTORNO, (0, 5, 5, 2))
     pygame.draw.rect(superficie, CONTORNO, (0, 10, 5, 2))
     pygame.draw.rect(superficie, claro, (1, 6, 3, 1))
     pygame.draw.rect(superficie, claro, (1, 10, 3, 1))
-    pygame.draw.circle(superficie, BRANCO if frame else VERMELHO, (20, 8), 1)
+    pygame.draw.circle(superficie, BRANCO if frame else VERMELHO, (22, 3), 1)
     return superficie
 
 
 def drone_dourado(frame):
-    """Drone pesado com nucleo de energia e casco largo."""
+    """Repetidor dourado: modulo pesado com lampadas penduradas."""
     base = (222, 164, 48)
     claro = (255, 225, 118)
     escuro = (126, 79, 30)
     superficie = pygame.Surface((29, 18), pygame.SRCALPHA)
-    pygame.draw.polygon(superficie, CONTORNO,
-                        [(2, 9), (8, 3), (22, 3), (28, 9), (22, 16), (8, 16)])
-    pygame.draw.polygon(superficie, base,
-                        [(4, 9), (9, 5), (21, 5), (26, 9), (21, 14), (9, 14)])
-    pygame.draw.rect(superficie, escuro, (5, 8, 5, 3))
-    pygame.draw.rect(superficie, escuro, (19, 8, 5, 3))
-    pygame.draw.circle(superficie, CONTORNO, (15, 9), 5)
-    pygame.draw.circle(superficie, claro if frame else (255, 239, 166), (15, 9), 3)
-    pygame.draw.rect(superficie, claro, (1, 7, 4, 2))
-    pygame.draw.rect(superficie, claro, (25, 7, 4, 2))
+    pygame.draw.rect(superficie, CONTORNO, (3, 3, 23, 12))
+    pygame.draw.rect(superficie, base, (5, 5, 19, 8))
+    pygame.draw.rect(superficie, escuro, (8, 7, 5, 4))
+    pygame.draw.rect(superficie, escuro, (16, 7, 5, 4))
+    pygame.draw.circle(superficie, claro if frame else (255, 239, 166), (14, 6), 2)
+    pygame.draw.circle(superficie, VERMELHO, (21, 6), 1)
+    pygame.draw.line(superficie, claro, (7, 15), (5, 18), 1)
+    pygame.draw.line(superficie, claro, (22, 15), (25, 18), 1)
+    pygame.draw.circle(superficie, claro, (5, 18), 1)
+    pygame.draw.circle(superficie, claro, (25, 18), 1)
     return superficie
 
 
 def drone_ciano(frame):
-    """Drone interceptor com tres laminas e visor pulsante."""
+    """Monitor ciano: aparelho de tubo com antenas e tela pulsante."""
     base = (61, 185, 194)
     claro = (155, 249, 240)
     escuro = (28, 85, 119)
     superficie = pygame.Surface((30, 18), pygame.SRCALPHA)
-    pygame.draw.polygon(superficie, CONTORNO,
-                        [(1, 10), (9, 5), (14, 1), (18, 5), (29, 8),
-                         (22, 12), (17, 17), (11, 12)])
-    pygame.draw.polygon(superficie, base,
-                        [(4, 10), (10, 6), (14, 3), (17, 6), (26, 9),
-                         (21, 11), (16, 15), (12, 11)])
-    pygame.draw.polygon(superficie, escuro, [(8, 7), (12, 10), (7, 13)])
-    pygame.draw.polygon(superficie, escuro, [(18, 7), (24, 9), (19, 11)])
-    pygame.draw.ellipse(superficie, CONTORNO, (12, 6, 7, 7))
-    pygame.draw.ellipse(superficie, claro, (13, 7, 5, 5))
-    pygame.draw.circle(superficie, BRANCO if frame else claro, (15, 9), 1)
+    pygame.draw.rect(superficie, CONTORNO, (4, 3, 20, 13))
+    pygame.draw.rect(superficie, base, (6, 5, 16, 9))
+    pygame.draw.rect(superficie, escuro, (8, 7, 12, 5))
+    pygame.draw.rect(superficie, claro, (10, 8, 8, 3))
+    pygame.draw.rect(superficie, BRANCO if frame else claro, (13, 8, 3, 1))
+    pygame.draw.line(superficie, claro, (8, 3), (5, 0), 1)
+    pygame.draw.line(superficie, claro, (20, 3), (24, 0), 1)
+    pygame.draw.circle(superficie, claro, (5, 0), 1)
+    pygame.draw.circle(superficie, claro, (24, 0), 1)
+    pygame.draw.rect(superficie, escuro, (1, 8, 4, 3))
+    pygame.draw.rect(superficie, escuro, (24, 8, 5, 3))
     return superficie
 
 

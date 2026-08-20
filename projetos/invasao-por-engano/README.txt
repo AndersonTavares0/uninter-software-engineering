@@ -57,9 +57,8 @@ DIREÇÃO VISUAL
 --------------
 O jogo é um shooter horizontal em pixel art renderizado diretamente em
 960x540. Os sprites (nave de Cleberson, cinco famílias de drones e os tiros) são
-artes originais ampliadas sem suavização por gera_sprites.py; as
-referências de pixel art serviram apenas como inspiração, sem copiar
-assets de terceiros. O cenário de Estação Aurora tem camadas em
+artes originais ampliadas sem suavização por gera_sprites.py. Nenhum
+asset visual de terceiros é utilizado. O cenário de Estação Aurora tem camadas em
 parallax (serras, prédios, telhados e fios) e alertas vermelhos na
 borda quando um drone se aproxima da cidade.
 
