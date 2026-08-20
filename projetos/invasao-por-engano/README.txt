@@ -32,8 +32,9 @@ CONTROLES
 
 OBJETIVO
 --------
-Proteja a antena de Serenópolis. Elimine as TRÊS ONDAS de naves
-alienígenas que descem do céu. A nave tem 3 pontos de vida: você
+Proteja a antena de Serenópolis, visível no lado esquerdo da rota de
+combate. Elimine as TRÊS ONDAS de naves alienígenas que entram pela
+direita e avançam horizontalmente até ela. A nave tem 3 pontos de vida: você
 perde 1 ao ser atingido por um tiro alienígena, ao colidir com uma
 nave inimiga ou quando um drone alcança a antena sem ser abatido.
 Cada drone abatido rende 10 pontos de "sinal recuperado", mostrados
@@ -44,7 +45,16 @@ As ondas:
   2a onda: 6 drones com movimento lateral - "Não deixa eles
            chegarem perto da antena!"
   3a onda: 8 drones mais rápidos - "Depois disso eu nunca mais
-           conserto rádio de madrugada."
+            conserto rádio de madrugada."
+
+DIREÇÃO VISUAL
+---------------
+O jogo é um shooter horizontal em pixel art. O cenário de Serenópolis tem
+camadas em parallax (serras, prédios, telhados e fios), criando sensação
+de movimento durante o voo. A nave de Nivaldo, os drones, os tiros e a
+Antena são sprites originais gerados por gera_sprites.py; referências de
+pixel art foram usadas somente como inspiração, sem copiar assets de
+terceiros.
 
 VITÓRIA
 -------
@@ -62,8 +72,8 @@ COMO ABRIR O JOGO
 -----------------
 1. Extraia o conteúdo do arquivo ZIP para uma pasta no seu computador.
 2. Abra a pasta e dê dois cliques em OperacaoSinalPerdido.exe.
-3. Importante: mantenha a pasta "assets" no MESMO lugar do executável
-   (não é preciso instalar Python nem Pygame - o jogo funciona sozinho).
+3. Não é preciso instalar Python nem Pygame: o executável já inclui os
+   sons e sprites necessários.
 
 Alternativa (para quem tem Python instalado):
   pip install pygame

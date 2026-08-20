@@ -30,8 +30,21 @@ de implementação.
   nave de guerra; o humor vem da improvisação.
 
 - **Drones / naves alienígenas** — inimigos. Pequenas naves de ataque
-  que descem do topo da tela, oscilam e disparam. Organizados em
-  ondas.
+  que entram pela direita, oscilam verticalmente e disparam para a
+  esquerda. Organizados em ondas.
+
+- **Rota de aproximação** — faixa horizontal de combate entre os drones e
+  a Antena. A Antena aparece fixa no canto esquerdo da tela; Nivaldo voa
+  na rota e dispara pulsos para a direita para impedir que os drones a
+  alcancem.
+
+- **Cenário em parallax** — camadas de serras, cidade, telhados e fios que
+  se deslocam em velocidades diferentes. Dá sensação de voo sem deslocar a
+  Antena, que permanece como objetivo visual fixo.
+
+- **Sprites pixel art autorais** — nave, drones, tiros e Antena gerados por
+  `gera_sprites.py` em baixa resolução. Referências externas orientam apenas
+  o gênero visual e não são reutilizadas pelo projeto.
 
 - **Onda** — um grupo de inimigos. O jogo tem exatamente três ondas
   (4, 6 e 8 drones). Vitória exige eliminar as três.
@@ -52,6 +65,7 @@ de implementação.
 
 ## Decisões registradas
 
-- Nenhuma ADR ainda. Decisões atuais (som sintetizado, resolução
-  960x540, idioma pt-BR) são baratas de reverter e autoexplicativas
-  no código; registrar apenas se algo difícil de reverter surgir.
+- Nenhuma ADR ainda. Decisões atuais (som sintetizado, canvas lógico
+  320x180 ampliado para 960x540, idioma pt-BR) são baratas de reverter e
+  autoexplicativas no código; registrar apenas se algo difícil de reverter
+  surgir.
