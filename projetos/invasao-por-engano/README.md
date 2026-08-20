@@ -50,7 +50,7 @@ verde de transmissão e alertas vermelhos na borda quando um drone se
 aproxima da cidade.
 
 Não são usados sprites, sons ou imagens externos. Os geradores de arte e som
-estão no próprio projeto e os detalhes de autoria estão em `CREDITOS.txt`.
+estão no próprio projeto e os detalhes de autoria estão em `docs/CREDITOS.md`.
 
 ## Vitória e derrota
 
@@ -61,7 +61,7 @@ estão no próprio projeto e os detalhes de autoria estão em `CREDITOS.txt`.
 
 ```bash
 pip install -r requirements.txt
-python jogo.py
+python src/jogo.py
 ```
 
 ## Gerar o executável (Windows)
@@ -69,19 +69,19 @@ python jogo.py
 ```bash
 pip install pyinstaller
 pyinstaller --onefile --noconsole --name InvasaoPorEngano \
-  --icon assets/icone.ico --add-data "assets;assets" jogo.py
+  --icon assets/icone.ico --add-data "assets;assets" src/jogo.py
 ```
 
 O executável fica em `dist/`. Sons, ícone e sprites são gerados por código
-(`gera_sons.py`, `gera_icone.py` e `gera_sprites.py`).
+(`tools/gera_sons.py`, `tools/gera_icone.py` e `tools/gera_sprites.py`).
 
 Para a entrega, `InvasaoPorEngano.zip` contém:
 
 ```text
 InvasaoPorEngano.exe
 assets/
-README.txt
-CREDITOS.txt
+README.md
+CREDITOS.md
 ```
 
 O executável foi gerado com `--onefile` e `--noconsole`. Ele funciona no
@@ -90,7 +90,7 @@ Windows sem instalar Python, Pygame ou outras dependências.
 ## Testes
 
 ```bash
-python jogo.py --selftest
+python src/jogo.py --selftest
 ```
 
 Roda a lógica sem abrir janela (modo `dummy` do SDL) e verifica que o jogo

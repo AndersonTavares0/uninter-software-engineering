@@ -12,7 +12,7 @@ import pygame
 
 
 PASTA_SAIDA = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "assets", "sprites"
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "sprites"
 )
 
 CONTORNO = (16, 20, 36)

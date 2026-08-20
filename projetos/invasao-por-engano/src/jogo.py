@@ -123,7 +123,7 @@ DIALOGOS = {
 def caminho_base():
     if getattr(sys, "frozen", False):
         return getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(sys.executable)))
-    return os.path.dirname(os.path.abspath(__file__))
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def caminho_asset(*partes):
@@ -169,7 +169,7 @@ def carregar_sprites():
         arquivo = caminho_asset("sprites", nome + ".png")
         if not os.path.exists(arquivo):
             raise FileNotFoundError(
-                f"Sprite ausente: {arquivo}. Execute gera_sprites.py antes de jogar."
+                f"Sprite ausente: {arquivo}. Execute tools/gera_sprites.py antes de jogar."
             )
         imagem = pygame.image.load(arquivo).convert_alpha()
         largura, altura = imagem.get_size()

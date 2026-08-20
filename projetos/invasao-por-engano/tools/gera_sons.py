@@ -16,7 +16,7 @@ random.seed(42)
 
 def salvar_wav(nome, amostras):
     caminho = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "assets", "sons", nome
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "sons", nome
     )
     os.makedirs(os.path.dirname(caminho), exist_ok=True)
     with wave.open(caminho, "wb") as w:

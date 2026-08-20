@@ -43,7 +43,7 @@ de implementação.
   se aproxima da cidade (feedback de perigo iminente).
 
 - **Sprites pixel art autorais** — nave, drones e tiros gerados por
-  `gera_sprites.py` em baixa resolução e ampliados pelo jogo por vizinho mais
+  `tools/gera_sprites.py` em baixa resolução e ampliados pelo jogo por vizinho mais
   próximo (nitidez). Referências externas orientam apenas o gênero visual e
   não são reutilizadas pelo projeto.
 

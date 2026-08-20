@@ -11,7 +11,9 @@ import struct
 import pygame
 
 TAMANHO = 256
-SAIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "icone.ico")
+SAIDA = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "icone.ico"
+)
 
 
 def desenhar_arte():
