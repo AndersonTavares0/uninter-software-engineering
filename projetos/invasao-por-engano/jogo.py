@@ -23,8 +23,8 @@ FPS = 60
 VIDA_MAX = 3
 TITULO = "Invasao Por Engano"
 ESCALA_SPRITE = 3
-CIDADE = "Estacao Aurora"
 LIMITE_ESCAPE_DRONE = -30
+MAX_TIROS_INIMIGOS = 5
 LIMITE_NAVE_ESQ = 130
 LIMITE_NAVE_DIR = 850
 LIMITE_NAVE_CIMA = 60
@@ -59,17 +59,18 @@ CORES = {
 }
 
 ONDAS = [
-    {"n": 4, "vel": 2.4, "amp": 0, "cd": (100, 150), "vel_tiro": 4.8,
+    {"n": 4, "vel": 2.4, "amp": 0, "cd": (110, 160), "vel_tiro": 4.6,
      "sprite": "verde"},
-    {"n": 6, "vel": 3.1, "amp": 51, "cd": (85, 130), "vel_tiro": 5.2,
+    {"n": 5, "vel": 2.9, "amp": 45, "cd": (100, 145), "vel_tiro": 5.0,
      "sprite": "violeta"},
-    {"n": 8, "vel": 3.8, "amp": 36, "cd": (75, 110), "vel_tiro": 5.8,
+    {"n": 6, "vel": 3.4, "amp": 34, "cd": (92, 135), "vel_tiro": 5.4,
      "sprite": "vermelho"},
-    {"n": 10, "vel": 4.5, "amp": 64, "cd": (68, 100), "vel_tiro": 6.2,
+    {"n": 7, "vel": 3.8, "amp": 54, "cd": (85, 125), "vel_tiro": 5.8,
      "sprite": "dourado"},
-    {"n": 12, "vel": 5.0, "amp": 58, "cd": (58, 92), "vel_tiro": 6.7,
+    {"n": 8, "vel": 4.2, "amp": 48, "cd": (78, 115), "vel_tiro": 6.1,
      "sprite": "ciano"},
 ]
+TOTAL_FASES = len(ONDAS)
 
 VOLUMES = {
     "tiro": 0.50,
@@ -108,10 +109,6 @@ DIALOGOS = {
             ("CLEBERSON", "Ultima fase. Agora vai ou racha, Estacao Aurora."),
             ("CENTRAL AURORA", "Se sobreviver, prometemos consertar o radio sem voce."),
         ],
-    ],
-    "entre": [
-        ("CENTRAL AURORA", "Missao concluida. O sinal ainda esta estranho, mas a cidade esta inteira."),
-        ("CLEBERSON", "Pausa para respirar. Depois eu vejo quem deixou este parafuso sobrando."),
     ],
     "vitoria": [
         ("CENTRAL AURORA", "Todas as cinco fases foram neutralizadas. A invasao acabou por engano."),
@@ -307,7 +304,8 @@ class Nave:
     def tentar_atirar(self):
         if self.cooldown_tiro <= 0:
             self.cooldown_tiro = 10
-            return Tiro(self.x + self.largura - 9, self.y + self.altura / 2 - 6)
+            return Projetil(self.x + self.largura - 9,
+                            self.y + self.altura / 2 - 6, 15.0, 24, 12)
         return None
 
     def tomar_dano(self):
@@ -324,35 +322,22 @@ class Nave:
         tela.blit(quadro, (int(self.x), int(self.y)))
 
 
-class Tiro:
-    def __init__(self, x, y):
-        self.x = x
-        self.y = y
-        self.vel = 15.0
+class Projetil:
+    """Projetil horizontal; a direcao distingue jogador e inimigos."""
 
-    @property
-    def retangulo(self):
-        return pygame.Rect(int(self.x), int(self.y), 24, 12)
-
-    def atualizar(self):
-        self.x += self.vel
-
-    def desenhar(self, tela, sprite):
-        tela.blit(sprite, (int(self.x), int(self.y)))
-
-
-class TiroInimigo:
-    def __init__(self, x, y, velocidade):
+    def __init__(self, x, y, velocidade, largura, altura):
         self.x = x
         self.y = y
         self.velocidade = velocidade
+        self.largura = largura
+        self.altura = altura
 
     @property
     def retangulo(self):
-        return pygame.Rect(int(self.x), int(self.y), 21, 21)
+        return pygame.Rect(int(self.x), int(self.y), self.largura, self.altura)
 
     def atualizar(self):
-        self.x -= self.velocidade
+        self.x += self.velocidade
 
     def desenhar(self, tela, sprite):
         tela.blit(sprite, (int(self.x), int(self.y)))
@@ -394,7 +379,8 @@ class Drone:
     def tentar_atirar(self):
         if self.x < LARGURA + 9 and self.cooldown_tiro <= 0:
             self.cooldown_tiro = random.randint(*self.intervalo_tiro)
-            return TiroInimigo(self.x + 3, self.y + 18, self.velocidade_tiro)
+            return Projetil(self.x + 3, self.y + 18,
+                            -self.velocidade_tiro, 21, 21)
         return None
 
     def desenhar(self, tela, sprites, tempo):
@@ -579,13 +565,14 @@ class Jogo:
         self.drones = []
         self.explosoes = []
         self.onda_atual = 0
-        self.onda_fase = "parado"
+        self.onda_fase = "contagem"
         self.contador = 0
         self.pontos = 0
         self.tempo_chiado = 0
         self.aviso = ""
         self.aviso_tempo = 0
         self.pausado = False
+        self.linhas_velocidade = []
         self.dialogo_tipo = None
         self.dialogo_fase = 0
         self.dialogo_indice = 0
@@ -597,8 +584,9 @@ class Jogo:
         self.onda_fase = "contagem"
         self.contador = 75
         self.drones = []
+        self.tiros_inimigos.clear()
         for indice in range(configuracao["n"]):
-            x = LARGURA + 42 + indice * 70
+            x = LARGURA + 42 + indice * 135
             y = random.randint(80, 430)
             self.drones.append(Drone(x, y, configuracao))
         self.som("onda")
@@ -627,8 +615,6 @@ class Jogo:
             self.abrir_dialogo("fases", 1)
         elif tipo == "fases":
             self.iniciar_onda(fase)
-        elif tipo == "entre":
-            self.abrir_dialogo("fases", fase)
         elif tipo in ("vitoria", "derrota"):
             self.estado = tipo
         self.som("clique")
@@ -730,21 +716,10 @@ class Jogo:
             return
         self.tempo_chiado = max(0, self.tempo_chiado - 1)
         self.aviso_tempo = max(0, self.aviso_tempo - 1)
-        if self.onda_fase == "mensagem":
-            self.contador -= 1
-            if self.contador <= 0:
-                self.onda_fase = "contagem"
-                self.contador = 75
-            return
         if self.onda_fase == "contagem":
             self.contador -= 1
             if self.contador <= 0:
                 self.onda_fase = "ativa"
-            return
-        if self.onda_fase == "pausa":
-            self.contador -= 1
-            if self.contador <= 0:
-                self.iniciar_onda(self.onda_atual + 1)
             return
 
         self.nave.mover(self.teclas)
@@ -763,17 +738,19 @@ class Jogo:
         if self.nave.vida <= 0:
             self.abrir_dialogo("derrota")
         elif not self.drones:
-            if self.onda_atual == len(ONDAS):
+            if self.onda_atual == TOTAL_FASES:
                 self.abrir_dialogo("vitoria")
                 self.som("vitoria")
             else:
-                self.abrir_dialogo("entre", self.onda_atual + 1)
+                self.abrir_dialogo("fases", self.onda_atual + 1)
 
     def aplicar_dano_na_nave(self, x, y):
         if self.nave.tomar_dano():
             self.som("dano")
             self.tempo_chiado = 30
             self.explosoes.append(Explosao(x, y, pequena=True))
+            return True
+        return False
 
     def atualizar_tiros(self):
         for tiro in self.tiros[:]:
@@ -800,7 +777,7 @@ class Jogo:
     def atualizar_drones(self):
         for drone in self.drones[:]:
             drone.atualizar()
-            tiro = drone.tentar_atirar()
+            tiro = drone.tentar_atirar() if len(self.tiros_inimigos) < MAX_TIROS_INIMIGOS else None
             if tiro:
                 self.tiros_inimigos.append(tiro)
                 self.som("tiro_inimigo")
@@ -810,12 +787,9 @@ class Jogo:
                 self.aplicar_dano_na_nave(drone.x, drone.y)
             elif drone.x < LIMITE_ESCAPE_DRONE:
                 self.drones.remove(drone)
-                self.explosoes.append(Explosao(16, drone.y + 24))
-                self.nave.vida -= 1
-                self.som("dano")
-                self.tempo_chiado = 36
-                self.aviso = "O DRONE ALCANCOU A CIDADE!"
-                self.aviso_tempo = 70
+                if self.aplicar_dano_na_nave(16, drone.y + 24):
+                    self.aviso = "O DRONE ALCANCOU A CIDADE!"
+                    self.aviso_tempo = 70
 
     def desenhar_cenario(self):
         self.tela.blit(self.ceu, (0, 0))
@@ -866,7 +840,7 @@ class Jogo:
 
     def desenhar_menu(self):
         self.texto_centralizado(TITULO.upper(), self.fonte_titulo, CORES["texto"], 82)
-        self.texto_centralizado("SOBREVIVA AS CINCO FASES DE DRONES",
+        self.texto_centralizado(f"SOBREVIVA AS {TOTAL_FASES} FASES DE DRONES",
                                 self.fonte_media, CORES["amarelo"], 122)
         self.texto_centralizado("CLEBERSON: 'Eu so queria consertar o radio do tempo...'",
                                 self.fonte_pequena, CORES["texto"], 146, False)
@@ -900,9 +874,6 @@ class Jogo:
             tiro.desenhar(self.tela, self.sprites["tiro_jogador"])
         self.desenhar_hud()
         self.desenhar_alerta_cidade()
-        self.desenhar_banner()
-        if self.onda_fase == "mensagem":
-            self.desenhar_estatica_leve()
         if self.onda_fase == "contagem":
             numero = max(1, 1 + self.contador // 25)
             self.texto_centralizado(str(numero), self.fonte_contagem,
@@ -920,25 +891,12 @@ class Jogo:
             desenhar_coracao(self.tela, 24 + indice * 40, 22, indice < self.nave.vida)
         pontos = self.fonte_media.render(f"PONTOS {self.pontos}", True, CORES["texto"])
         self.tela.blit(pontos, pontos.get_rect(midleft=(150, 22)))
-        onda = self.fonte_media.render(f"FASE {self.onda_atual}/5", True, CORES["amarelo"])
+        onda = self.fonte_media.render(f"FASE {self.onda_atual}/{TOTAL_FASES}", True, CORES["amarelo"])
         self.tela.blit(onda, onda.get_rect(center=(LARGURA // 2, 22)))
         restantes = self.fonte_media.render(f"DRONES {len(self.drones)}", True, CORES["texto"])
         self.tela.blit(restantes, restantes.get_rect(midright=(LARGURA - 24, 22)))
-        self.texto_centralizado("SOBREVIVA AS CINCO FASES DE DRONES",
+        self.texto_centralizado(f"SOBREVIVA AS {TOTAL_FASES} FASES DE DRONES",
                                 self.fonte_mini, CORES["texto"], 526, False)
-
-    def desenhar_banner(self):
-        return
-        painel = pygame.Rect(180, 174, 600, 116)
-        superficie = pygame.Surface(painel.size, pygame.SRCALPHA)
-        superficie.fill((12, 16, 44, 215))
-        self.tela.blit(superficie, painel.topleft)
-        pygame.draw.rect(self.tela, CORES["amarelo"], painel, 2, border_radius=10)
-        self.texto_centralizado(">> TRANSMISSAO RECEBIDA", self.fonte_mini,
-                                CORES["verde"], 190, False)
-        self.texto_centralizado(titulo, self.fonte_media, CORES["amarelo"], 216, False)
-        self.texto_centralizado(falas[0], self.fonte_pequena, CORES["texto"], 246, False)
-        self.texto_centralizado(falas[1], self.fonte_pequena, CORES["texto"], 268, False)
 
     def desenhar_retrato(self, centro, interlocutor):
         """Retrato simples e autoral para transformar fala em cena de dialogo."""
@@ -974,8 +932,7 @@ class Jogo:
         pygame.draw.rect(self.tela, CORES["ciano"], painel, 2, border_radius=10)
         titulos = {
             "inicio": "BRIEFING INICIAL",
-            "fases": f"FASE {self.dialogo_fase}/5",
-            "entre": "RELATORIO DA FASE",
+            "fases": f"FASE {self.dialogo_fase}/{TOTAL_FASES}",
             "vitoria": "EPILOGO: MISSAO CUMPRIDA",
             "derrota": "EPILOGO: SINAL PERDIDO",
         }
@@ -1007,15 +964,6 @@ class Jogo:
             self.texto_centralizado("INVASOR PROXIMO DA CIDADE",
                                     self.fonte_pequena, CORES["vermelho"], 64)
 
-    def desenhar_estatica_leve(self):
-        """Interferencia suave durante a chegada de uma nova onda."""
-        superficie = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
-        for y in range(40, ALTURA, 8):
-            if random.random() < 0.3:
-                pygame.draw.line(superficie, (255, 255, 255, random.randint(18, 45)),
-                                 (0, y), (LARGURA, y))
-        self.tela.blit(superficie, (0, 0))
-
     def desenhar_pausa(self):
         escurecer = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
         escurecer.fill((0, 0, 0, 145))
@@ -1031,17 +979,10 @@ class Jogo:
         self.texto_centralizado("VITORIA!" if vitoria else "DERROTA",
                                 self.fonte_grande,
                                 CORES["verde"] if vitoria else CORES["vermelho"], 130)
-        linhas = (
-            ("OS ALIENS DESCOBRIRAM QUE ERA SO CHIADO.",
-             "CLEBERSON: 'Et Bilu, o conhecimento era so isso: radio velho.'",
-             f"PONTOS: {self.pontos}")
-            if vitoria else
-            ("OS ALIENS ALCANCARAM ESTACAO AURORA.",
-             "CLEBERSON: 'Eu so queria consertar o radio do tempo...'",
-             f"PONTOS: {self.pontos}")
-        )
-        for indice, linha in enumerate(linhas):
-            self.texto_centralizado(linha, self.fonte_media, CORES["texto"], 200 + indice * 36)
+        mensagem = "TODAS AS FASES CONCLUIDAS" if vitoria else "A CIDADE PRECISA DE OUTRA TENTATIVA"
+        self.texto_centralizado(mensagem, self.fonte_media, CORES["texto"], 220)
+        self.texto_centralizado(f"PONTOS: {self.pontos}", self.fonte_media,
+                                CORES["amarelo"], 264)
         for botao in self.botoes_fim:
             botao.desenhar(self.tela, self.fonte_media)
 
@@ -1054,18 +995,11 @@ def _registrar(mensagem):
 
 
 def executar_selftest():
-    """Smoke test deterministico sem janela: exercita ondas, pausa e fim de jogo."""
+    """Smoke test deterministico que atravessa dialogos e cinco fases."""
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
     random.seed(12345)
     jogo = Jogo()
-    for _ in range(6):
-        if jogo.estado == "dialogo":
-            jogo.avancar_dialogo()
-        if jogo.estado == "jogo":
-            jogo.tiros_inimigos.clear()
-        jogo.atualizar()
-        jogo.desenhar()
     jogo.iniciar_partida()
     teclas = {
         pygame.K_LEFT: False, pygame.K_RIGHT: False, pygame.K_a: False, pygame.K_d: False,
@@ -1103,7 +1037,7 @@ def executar_selftest():
         f"vida={jogo.nave.vida} pontos={jogo.pontos} frames={frames}"
     )
     pygame.quit()
-    return 0 if jogo.estado == "vitoria" and jogo.onda_atual == len(ONDAS) else 1
+    return 0 if jogo.estado == "vitoria" and jogo.onda_atual == TOTAL_FASES else 1
 
 
 def main():

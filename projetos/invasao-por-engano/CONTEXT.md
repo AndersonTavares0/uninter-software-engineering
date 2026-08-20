@@ -48,7 +48,7 @@ de implementação.
   não são reutilizadas pelo projeto.
 
 - **Fase** — um grupo de inimigos. O jogo tem exatamente cinco fases
-  (4, 6, 8, 10 e 12 inimigos). Vitória exige sobreviver a todas.
+  (4, 5, 6, 7 e 8 inimigos). Vitória exige sobreviver a todas.
 
 - **Vida (3 pontos)** — recurso do jogador. Perde 1 ponto ao receber tiro
   inimigo, colidir com drone ou deixar um drone escapar para a cidade.

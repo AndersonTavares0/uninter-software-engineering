@@ -42,10 +42,10 @@ cidade. Cada drone abatido rende 10 pontos, mostrados no placar.
 
 As fases:
   1a fase: 4 sondas lentas (verdes)
-  2a fase: 6 drones com movimento vertical (violetas)
-  3a fase: 8 caças mais rápidos (vermelhos)
-  4a fase: 10 drones pesados (dourados)
-  5a fase: 12 interceptadores (cianos)
+  2a fase: 5 drones com movimento vertical (violetas)
+  3a fase: 6 caças mais rápidos (vermelhos)
+  4a fase: 7 drones pesados (dourados)
+  5a fase: 8 interceptadores (cianos)
 
 Antes e depois de cada fase, Cleberson e a Central Aurora conversam
 em diálogos pausados, com um toque de
