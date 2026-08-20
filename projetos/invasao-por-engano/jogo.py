@@ -73,6 +73,7 @@ VOLUMES = {
     "explosao": 0.50,
     "onda": 0.50,
     "tiro_inimigo": 0.18,
+    "vitoria": 0.55,
 }
 VOLUME_MUSICA = 0.30
 DIALOGOS = [
@@ -974,7 +975,7 @@ def executar_selftest():
         f"vida={jogo.nave.vida} pontos={jogo.pontos} frames={frames}"
     )
     pygame.quit()
-    return 0 if jogo.estado in ("vitoria", "derrota") else 1
+    return 0 if jogo.estado == "vitoria" and jogo.onda_atual == len(ONDAS) else 1
 
 
 def main():

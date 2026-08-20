@@ -1,11 +1,12 @@
 =========================================================
- CRÉDITOS - OPERAÇÃO SINAL PERDIDO
+ CRÉDITOS - INVASÃO POR ENGANO
 =========================================================
 
 CÓDIGO E ARTE
 -------------
-Todo o código-fonte (jogo.py e gera_sons.py) é autoral.
-Toda a arte do jogo (naves, drones, antena, cidade, cenário) é
+Todo o código-fonte (jogo.py, gera_sprites.py, gera_icone.py e
+gera_sons.py) é autoral.
+Toda a arte do jogo (naves, drones, cidade e cenário) é
 desenhada por código com formas do Pygame - não há imagens externas.
 
 EFEITOS SONOROS

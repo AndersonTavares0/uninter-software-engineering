@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Gera os efeitos sonoros originais do jogo "Operação Sinal Perdido".
+Gera os efeitos sonoros originais do jogo "Invasão por Engano".
 Todos os sons são sintetizados por código (formas de onda), sem nenhum
 arquivo externo. Saída: pasta assets/sons/*.wav
 """
