@@ -6,7 +6,7 @@
 
 ENREDO
 ------
-Na cidade fictícia de Estação Aurora, o técnico de rádio Nivaldo
+Na cidade fictícia de Estação Aurora, o técnico de rádio Cleberson
 conserta o rádio comunitário, que só transmite previsão do tempo e
 músicas antigas. Durante o reparo, ele aperta o botão errado e manda
 para o espaço a mensagem:
@@ -14,8 +14,8 @@ para o espaço a mensagem:
   "Quem estiver ouvindo, favor ignorar o chiado."
 
 Uma frota de alienígenas interpreta a mensagem como um desafio formal
-de guerra e envia três ondas de drones para atacar a cidade. Sem
-exército, Nivaldo entra na única nave disponível - uma nave de
+de guerra e envia cinco fases de drones para atacar a cidade. Sem
+exército, Cleberson entra na única nave disponível - uma nave de
 manutenção adaptada com lanternas, fita isolante e um canhão de pulso
 improvisado - e decola para abater os drones antes que alcancem
 Estação Aurora.
@@ -33,19 +33,22 @@ CONTROLES
 
 OBJETIVO
 --------
-Sobreviva às TRÊS ONDAS de naves alienígenas que entram pela direita
+Sobreviva às CINCO FASES de naves alienígenas que entram pela direita
 e avançam horizontalmente para a esquerda. Cada drone que cruza a
 borda esquerda atinge Estação Aurora e custa 1 vida. A nave tem 3
 pontos de vida: você perde 1 ao ser atingido por um tiro alienígena,
 ao colidir com uma nave inimiga ou quando um drone escapa para a
 cidade. Cada drone abatido rende 10 pontos, mostrados no placar.
 
-As ondas:
-  1a onda: 4 drones lentos (verdes)
-  2a onda: 6 drones com movimento vertical (violetas)
-  3a onda: 8 drones mais rápidos (vermelhos)
+As fases:
+  1a fase: 4 sondas lentas (verdes)
+  2a fase: 6 drones com movimento vertical (violetas)
+  3a fase: 8 caças mais rápidos (vermelhos)
+  4a fase: 10 drones pesados (dourados)
+  5a fase: 12 interceptadores (cianos)
 
-Entre as ondas, Nivaldo comenta a confusão com diálogos e um toque de
+Antes e depois de cada fase, Cleberson e a Central Aurora conversam
+em diálogos pausados, com um toque de
 humor: "Et Bilu, você tinha razão: busque conhecimento...", "o nível
 de misantropia interplanetária bateu quatro", "agora vai ou racha,
 Estação Aurora".
@@ -53,7 +56,7 @@ Estação Aurora".
 DIREÇÃO VISUAL
 --------------
 O jogo é um shooter horizontal em pixel art renderizado diretamente em
-960x540. Os sprites (nave de Nivaldo, os três drones e os tiros) são
+960x540. Os sprites (nave de Cleberson, cinco famílias de drones e os tiros) são
 artes originais ampliadas sem suavização por gera_sprites.py; as
 referências de pixel art serviram apenas como inspiração, sem copiar
 assets de terceiros. O cenário de Estação Aurora tem camadas em
@@ -62,13 +65,13 @@ borda quando um drone se aproxima da cidade.
 
 VITÓRIA
 -------
-Elimine as três ondas e o mal-entendido se encerra:
+Sobreviva às cinco fases e o mal-entendido se encerra:
 "Os alienígenas descobriram que a mensagem era só chiado."
 
 DERROTA
 -------
 Se a vida chegar a zero, os drones alcançam a cidade:
-"Nivaldo: 'Eu só queria consertar o rádio do tempo...'"
+"Cleberson: 'Eu só queria consertar o rádio do tempo...'"
 
 COMO ABRIR O JOGO
 -----------------

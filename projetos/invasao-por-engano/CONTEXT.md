@@ -9,21 +9,21 @@ de implementação.
 - **Estação Aurora** — cidade fictícia onde o jogo acontece. Não existe:
   é intencionalmente genérica para evitar referência a cidades reais.
 
-- **Nivaldo** — técnico de rádio da cidade. Personagem controlado pelo
+- **Cleberson** — técnico de rádio da cidade. Personagem controlado pelo
   jogador. Conserta o rádio comunitário e, por acidente, dispara a invasão.
 
 - **O rádio comunitário** — equipamento que transmite previsão do tempo e
-  músicas antigas. É o objeto do enredo (o que Nivaldo consertou), mas **não
+  músicas antigas. É o objeto do enredo (o que Cleberson consertou), mas **não
   é um objetivo de jogo**: não há nada fixo a defender.
 
 - **O sinal** — a transmissão do rádio. "Cancelar o sinal" é o desejo de
-  Nivaldo; no jogo, a vitória vem de eliminar as ondas.
+  Cleberson; no jogo, a vitória vem de sobreviver às cinco fases.
 
-- **O chiado** — o ruído da transmissão. A mensagem enviada por Nivaldo
+- **O chiado** — o ruído da transmissão. A mensagem enviada por Cleberson
   ("favor ignorar o chiado") é o gatilho do enredo, mal interpretada como
   desafio de guerra.
 
-- **Nave de manutenção** — a nave que Nivaldo pilota. Adaptada com
+- **Nave de manutenção** — a nave assimétrica que Cleberson pilota. Adaptada com
   lanternas, fita isolante e canhão de pulso improvisado. Não é uma nave de
   guerra; o humor vem da improvisação.
 
@@ -32,7 +32,7 @@ de implementação.
   para a esquerda. Organizados em ondas.
 
 - **Rota de aproximação** — faixa horizontal de combate. Os drones entram
-  pela direita; Nivaldo voa na rota e dispara pulsos para a direita. Um drone
+  pela direita; Cleberson voa na rota e dispara pulsos para a direita. Um drone
   que cruza a borda esquerda atinge a cidade e custa 1 vida.
 
 - **Cenário em parallax** — camadas de serras, cidade, telhados e fios que se
@@ -47,8 +47,8 @@ de implementação.
   próximo (nitidez). Referências externas orientam apenas o gênero visual e
   não são reutilizadas pelo projeto.
 
-- **Onda** — um grupo de inimigos. O jogo tem exatamente três ondas
-  (4, 6 e 8 drones). Vitória exige eliminar as três.
+- **Fase** — um grupo de inimigos. O jogo tem exatamente cinco fases
+  (4, 6, 8, 10 e 12 inimigos). Vitória exige sobreviver a todas.
 
 - **Vida (3 pontos)** — recurso do jogador. Perde 1 ponto ao receber tiro
   inimigo, colidir com drone ou deixar um drone escapar para a cidade.
@@ -61,7 +61,8 @@ de implementação.
   é apenas feedback positivo, respeitando a regra de não criar ranking no
   projeto.
 
-- **Diálogos** — falas de Nivaldo exibidas entre as ondas e nas telas finais.
+- **Diálogos** — cenas pausadas de Cleberson e da Central Aurora exibidas
+  antes e depois de cada fase e nas telas finais.
   Incluem alusões sutis a memes (Et Bilu / "busque conhecimento",
   "misantropia" / "vai ou racha") sem citar nomes, manter o roteiro próprio.
 

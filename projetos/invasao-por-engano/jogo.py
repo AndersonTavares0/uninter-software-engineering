@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """Invasao Por Engano - shooter horizontal em Python + Pygame.
 
-Nivaldo conserta o radio comunitario de Estacao Aurora e, por acidente,
+Cleberson conserta o radio comunitario de Estacao Aurora e, por acidente,
 transmite "favor ignorar o chiado". Os aliens decodificam o chiado como
-declaracao de guerra e lancam tres ondas de drones contra a cidade. Sem
-exercito e sem nada fixo para defender, Nivaldo decola com a nave de
+declaracao de guerra e lancam cinco fases de drones contra a cidade. Sem
+exercito e sem nada fixo para defender, Cleberson decola com a nave de
 manutencao improvisada para abater os drones antes que alcancem Estacao
 Aurora. O jogo e desenhado diretamente em 960x540; os sprites sao pixel art
 autorais ampliados com vizinho mais proximo para manter o estilo nitido.
@@ -45,6 +45,7 @@ CORES = {
     "texto_sombra": (18, 23, 47),
     "amarelo": (255, 215, 91),
     "verde": (118, 235, 145),
+    "ciano": (92, 224, 235),
     "vermelho": (243, 82, 82),
     "vermelho_apagado": (91, 43, 51),
     "painel": (14, 20, 48),
@@ -60,10 +61,14 @@ CORES = {
 ONDAS = [
     {"n": 4, "vel": 2.4, "amp": 0, "cd": (100, 150), "vel_tiro": 4.8,
      "sprite": "verde"},
-    {"n": 6, "vel": 3.3, "amp": 51, "cd": (85, 130), "vel_tiro": 5.4,
+    {"n": 6, "vel": 3.1, "amp": 51, "cd": (85, 130), "vel_tiro": 5.2,
      "sprite": "violeta"},
-    {"n": 8, "vel": 4.2, "amp": 36, "cd": (75, 110), "vel_tiro": 6.0,
+    {"n": 8, "vel": 3.8, "amp": 36, "cd": (75, 110), "vel_tiro": 5.8,
      "sprite": "vermelho"},
+    {"n": 10, "vel": 4.5, "amp": 64, "cd": (68, 100), "vel_tiro": 6.2,
+     "sprite": "dourado"},
+    {"n": 12, "vel": 5.0, "amp": 58, "cd": (58, 92), "vel_tiro": 6.7,
+     "sprite": "ciano"},
 ]
 
 VOLUMES = {
@@ -76,20 +81,47 @@ VOLUMES = {
     "vitoria": 0.55,
 }
 VOLUME_MUSICA = 0.30
-DIALOGOS = [
-    ("ONDA 1/3", [
-        "NIVALDO: Et Bilu, voce tinha razao: busque conhecimento.",
-        "NIVALDO: Eu so achei drones e encrenca.",
-    ]),
-    ("ONDA 2/3", [
-        "NIVALDO: O nivel de misantropia interplanetaria bateu quatro.",
-        "NIVALDO: A cidade nao tem exercito. Tem eu e fita isolante.",
-    ]),
-    ("ONDA 3/3", [
-        "NIVALDO: Ultima onda. Agora vai ou racha, Estacao Aurora.",
-        "NIVALDO: Vamos ver quem entende de sinal!",
-    ]),
-]
+DIALOGOS = {
+    "inicio": [
+        ("CLEBERSON", "Central, confirma: eu so precisava apertar o botao azul?"),
+        ("CENTRAL AURORA", "Voce apertou o vermelho, Cleberson. Busque conhecimento no manual."),
+        ("CLEBERSON", "O manual esta embaixo da fita isolante. Vai ou racha!"),
+    ],
+    "fases": [
+        [
+            ("CENTRAL AURORA", "Primeira incursao detectada. Sao poucos, mas parecem mal-humorados."),
+            ("CLEBERSON", "Et Bilu, eu queria conhecimento. Recebi quatro drones."),
+        ],
+        [
+            ("CLEBERSON", "A cidade nao tem exercito. Tem cafe frio e esta nave."),
+            ("CENTRAL AURORA", "O nivel de misantropia interplanetaria subiu para quatro."),
+        ],
+        [
+            ("CLEBERSON", "Eles trouxeram caças. Isso ja nao e mais uma visita tecnica."),
+            ("CENTRAL AURORA", "Mantenha a calma. Ou finja. A camara esta gravando."),
+        ],
+        [
+            ("CLEBERSON", "Esses dourados estao brilhando mais que meu salario atrasado."),
+            ("CENTRAL AURORA", "Fase quatro. A estrategia oficial continua sendo improvisar."),
+        ],
+        [
+            ("CLEBERSON", "Ultima fase. Agora vai ou racha, Estacao Aurora."),
+            ("CENTRAL AURORA", "Se sobreviver, prometemos consertar o radio sem voce."),
+        ],
+    ],
+    "entre": [
+        ("CENTRAL AURORA", "Missao concluida. O sinal ainda esta estranho, mas a cidade esta inteira."),
+        ("CLEBERSON", "Pausa para respirar. Depois eu vejo quem deixou este parafuso sobrando."),
+    ],
+    "vitoria": [
+        ("CENTRAL AURORA", "Todas as cinco fases foram neutralizadas. A invasao acabou por engano."),
+        ("CLEBERSON", "Eu disse: era so chiado. Agora alguem busque conhecimento sobre ferias."),
+    ],
+    "derrota": [
+        ("CENTRAL AURORA", "Perdemos o contato com Estacao Aurora."),
+        ("CLEBERSON", "Eu so queria consertar o radio do tempo..."),
+    ],
+}
 
 
 def caminho_base():
@@ -133,7 +165,8 @@ def carregar_sprites():
     nomes = (
         "nave_0", "nave_1", "drone_verde_0", "drone_verde_1",
         "drone_violeta_0", "drone_violeta_1", "drone_vermelho_0",
-        "drone_vermelho_1", "tiro_jogador", "tiro_inimigo",
+        "drone_vermelho_1", "drone_dourado_0", "drone_dourado_1",
+        "drone_ciano_0", "drone_ciano_1", "tiro_jogador", "tiro_inimigo",
     )
     sprites = {}
     for nome in nomes:
@@ -238,7 +271,7 @@ def gerar_primeiro_plano():
 
 
 class Nave:
-    """Nave de manutencao de Nivaldo, sempre voltada para a direita."""
+    """Nave de manutencao de Cleberson, sempre voltada para a direita."""
 
     def __init__(self, sprites):
         self.sprites = sprites
@@ -345,8 +378,10 @@ class Drone:
 
     @property
     def retangulo(self):
-        largura = {"verde": 78, "violeta": 84, "vermelho": 81}[self.tipo]
-        altura = {"verde": 48, "violeta": 51, "vermelho": 51}[self.tipo]
+        largura = {"verde": 78, "violeta": 84, "vermelho": 81,
+                   "dourado": 87, "ciano": 90}[self.tipo]
+        altura = {"verde": 48, "violeta": 51, "vermelho": 51,
+                  "dourado": 54, "ciano": 54}[self.tipo]
         return pygame.Rect(int(self.x) + 9, int(self.y) + 9, largura - 18, altura - 18)
 
     def atualizar(self):
@@ -519,7 +554,7 @@ class Jogo:
 
     def criar_botoes(self):
         self.botoes_menu = [
-            Botao("DEFENDER ESTACAO AURORA", 310, 350, 340, 54,
+            Botao("INICIAR MISSAO", 310, 350, 340, 54,
                   CORES["botao"], CORES["botao_suspenso"], self.iniciar_partida),
             Botao("SAIR", 310, 418, 340, 54,
                   CORES["botao_sair"], CORES["botao_sair_suspenso"], self.sair),
@@ -551,12 +586,16 @@ class Jogo:
         self.aviso = ""
         self.aviso_tempo = 0
         self.pausado = False
+        self.dialogo_tipo = None
+        self.dialogo_fase = 0
+        self.dialogo_indice = 0
 
     def iniciar_onda(self, numero):
         configuracao = ONDAS[numero - 1]
+        self.estado = "jogo"
         self.onda_atual = numero
-        self.onda_fase = "mensagem"
-        self.contador = 110
+        self.onda_fase = "contagem"
+        self.contador = 75
         self.drones = []
         for indice in range(configuracao["n"]):
             x = LARGURA + 42 + indice * 70
@@ -564,10 +603,39 @@ class Jogo:
             self.drones.append(Drone(x, y, configuracao))
         self.som("onda")
 
+    def abrir_dialogo(self, tipo, fase=0):
+        self.dialogo_tipo = tipo
+        self.dialogo_fase = fase
+        self.dialogo_indice = 0
+        self.estado = "dialogo"
+
+    def linhas_dialogo(self):
+        if self.dialogo_tipo == "fases":
+            return DIALOGOS["fases"][self.dialogo_fase - 1]
+        return DIALOGOS[self.dialogo_tipo]
+
+    def avancar_dialogo(self):
+        linhas = self.linhas_dialogo()
+        if self.dialogo_indice < len(linhas) - 1:
+            self.dialogo_indice += 1
+            self.som("clique")
+            return
+        tipo = self.dialogo_tipo
+        fase = self.dialogo_fase
+        self.dialogo_tipo = None
+        if tipo == "inicio":
+            self.abrir_dialogo("fases", 1)
+        elif tipo == "fases":
+            self.iniciar_onda(fase)
+        elif tipo == "entre":
+            self.abrir_dialogo("fases", fase)
+        elif tipo in ("vitoria", "derrota"):
+            self.estado = tipo
+        self.som("clique")
+
     def iniciar_partida(self):
         self.resetar_partida()
-        self.iniciar_onda(1)
-        self.estado = "jogo"
+        self.abrir_dialogo("inicio")
 
     def executar(self):
         self.rodando = True
@@ -593,6 +661,11 @@ class Jogo:
                         self.rodando = False
                     elif evento.key in (pygame.K_RETURN, pygame.K_SPACE):
                         self.iniciar_partida()
+                elif self.estado == "dialogo":
+                    if evento.key in (pygame.K_RETURN, pygame.K_SPACE):
+                        self.avancar_dialogo()
+                    elif evento.key == pygame.K_ESCAPE:
+                        self.voltar_menu()
                 elif self.estado == "jogo":
                     if evento.key == pygame.K_ESCAPE:
                         self.voltar_menu()
@@ -615,6 +688,9 @@ class Jogo:
         if self.estado == "splash":
             self.estado = "menu"
             self.som("clique")
+            return
+        if self.estado == "dialogo":
+            self.avancar_dialogo()
             return
         botoes = self.botoes_menu if self.estado == "menu" else self.botoes_fim
         if self.estado in ("menu", "vitoria", "derrota"):
@@ -685,14 +761,13 @@ class Jogo:
             explosao.atualizar()
         self.explosoes = [explosao for explosao in self.explosoes if explosao.vida > 0]
         if self.nave.vida <= 0:
-            self.estado = "derrota"
+            self.abrir_dialogo("derrota")
         elif not self.drones:
             if self.onda_atual == len(ONDAS):
-                self.estado = "vitoria"
+                self.abrir_dialogo("vitoria")
                 self.som("vitoria")
             else:
-                self.onda_fase = "pausa"
-                self.contador = 80
+                self.abrir_dialogo("entre", self.onda_atual + 1)
 
     def aplicar_dano_na_nave(self, x, y):
         if self.nave.tomar_dano():
@@ -760,6 +835,8 @@ class Jogo:
             self.desenhar_menu()
         elif self.estado == "jogo":
             self.desenhar_jogo()
+        elif self.estado == "dialogo":
+            self.desenhar_dialogo()
         else:
             self.desenhar_fim()
 
@@ -789,9 +866,9 @@ class Jogo:
 
     def desenhar_menu(self):
         self.texto_centralizado(TITULO.upper(), self.fonte_titulo, CORES["texto"], 82)
-        self.texto_centralizado("SOBREVIVA AS TRES ONDAS DE DRONES",
+        self.texto_centralizado("SOBREVIVA AS CINCO FASES DE DRONES",
                                 self.fonte_media, CORES["amarelo"], 122)
-        self.texto_centralizado("NIVALDO: 'Eu so queria consertar o radio do tempo...'",
+        self.texto_centralizado("CLEBERSON: 'Eu so queria consertar o radio do tempo...'",
                                 self.fonte_pequena, CORES["texto"], 146, False)
         painel = pygame.Rect(230, 166, 500, 158)
         superficie = pygame.Surface(painel.size, pygame.SRCALPHA)
@@ -843,21 +920,15 @@ class Jogo:
             desenhar_coracao(self.tela, 24 + indice * 40, 22, indice < self.nave.vida)
         pontos = self.fonte_media.render(f"PONTOS {self.pontos}", True, CORES["texto"])
         self.tela.blit(pontos, pontos.get_rect(midleft=(150, 22)))
-        onda = self.fonte_media.render(f"ONDA {self.onda_atual}/3", True, CORES["amarelo"])
+        onda = self.fonte_media.render(f"FASE {self.onda_atual}/5", True, CORES["amarelo"])
         self.tela.blit(onda, onda.get_rect(center=(LARGURA // 2, 22)))
         restantes = self.fonte_media.render(f"DRONES {len(self.drones)}", True, CORES["texto"])
         self.tela.blit(restantes, restantes.get_rect(midright=(LARGURA - 24, 22)))
-        self.texto_centralizado("ELIMINE TODOS OS DRONES DE CADA ONDA",
+        self.texto_centralizado("SOBREVIVA AS CINCO FASES DE DRONES",
                                 self.fonte_mini, CORES["texto"], 526, False)
 
     def desenhar_banner(self):
-        if self.onda_fase == "mensagem":
-            titulo, falas = DIALOGOS[self.onda_atual - 1]
-        elif self.onda_fase == "pausa":
-            titulo = f"ONDA {self.onda_atual} ELIMINADA"
-            falas = ("PREPARE-SE...", "O CHIADO AUMENTA DE NOVO.")
-        else:
-            return
+        return
         painel = pygame.Rect(180, 174, 600, 116)
         superficie = pygame.Surface(painel.size, pygame.SRCALPHA)
         superficie.fill((12, 16, 44, 215))
@@ -868,6 +939,55 @@ class Jogo:
         self.texto_centralizado(titulo, self.fonte_media, CORES["amarelo"], 216, False)
         self.texto_centralizado(falas[0], self.fonte_pequena, CORES["texto"], 246, False)
         self.texto_centralizado(falas[1], self.fonte_pequena, CORES["texto"], 268, False)
+
+    def desenhar_retrato(self, centro, interlocutor):
+        """Retrato simples e autoral para transformar fala em cena de dialogo."""
+        x, y = centro
+        pygame.draw.rect(self.tela, (22, 30, 61), (x - 72, y - 72, 144, 144), border_radius=10)
+        pygame.draw.rect(self.tela, CORES["painel_borda"], (x - 72, y - 72, 144, 144), 2, border_radius=10)
+        if interlocutor == "CLEBERSON":
+            pygame.draw.circle(self.tela, (224, 177, 131), (x, y - 8), 30)
+            pygame.draw.rect(self.tela, (53, 37, 39), (x - 31, y - 40, 62, 22), border_radius=9)
+            pygame.draw.rect(self.tela, (226, 190, 44), (x - 43, y + 23, 86, 48), border_radius=8)
+            pygame.draw.rect(self.tela, (92, 137, 187), (x + 22, y + 34, 24, 10))
+            pygame.draw.circle(self.tela, CORES["texto"], (x - 11, y - 9), 3)
+            pygame.draw.circle(self.tela, CORES["texto"], (x + 11, y - 9), 3)
+            pygame.draw.line(self.tela, (93, 45, 45), (x - 8, y + 8), (x + 8, y + 8), 3)
+        else:
+            pygame.draw.circle(self.tela, CORES["ciano"], (x, y), 38, 5)
+            pygame.draw.circle(self.tela, (21, 37, 65), (x, y), 26)
+            pygame.draw.line(self.tela, CORES["ciano"], (x - 17, y), (x + 17, y), 4)
+            pygame.draw.line(self.tela, CORES["ciano"], (x, y - 17), (x, y + 17), 4)
+
+    def desenhar_dialogo(self):
+        """Cena de dialogo pausada: o jogador avanca manualmente."""
+        escurecer = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+        escurecer.fill((4, 7, 24, 135))
+        self.tela.blit(escurecer, (0, 0))
+        linhas = self.linhas_dialogo()
+        interlocutor, fala = linhas[self.dialogo_indice]
+        self.desenhar_retrato((145, 276), interlocutor)
+        painel = pygame.Rect(245, 204, 600, 144)
+        superficie = pygame.Surface(painel.size, pygame.SRCALPHA)
+        superficie.fill((10, 17, 42, 235))
+        self.tela.blit(superficie, painel.topleft)
+        pygame.draw.rect(self.tela, CORES["ciano"], painel, 2, border_radius=10)
+        titulos = {
+            "inicio": "BRIEFING INICIAL",
+            "fases": f"FASE {self.dialogo_fase}/5",
+            "entre": "RELATORIO DA FASE",
+            "vitoria": "EPILOGO: MISSAO CUMPRIDA",
+            "derrota": "EPILOGO: SINAL PERDIDO",
+        }
+        self.texto_centralizado(titulos[self.dialogo_tipo], self.fonte_mini,
+                                CORES["verde"], 222, False)
+        nome = self.fonte_media.render(interlocutor, True, CORES["amarelo"])
+        self.tela.blit(nome, (270, 242))
+        fala_imagem = self.fonte_pequena.render(fala, True, CORES["texto"])
+        self.tela.blit(fala_imagem, fala_imagem.get_rect(midleft=(270, 282)))
+        prompt = "ESPACO / ENTER: CONTINUAR"
+        if (self.tempo // 24) % 2 == 0:
+            self.texto_centralizado(prompt, self.fonte_pequena, CORES["texto"], 414, False)
 
     def desenhar_chiado(self):
         superficie = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
@@ -913,11 +1033,11 @@ class Jogo:
                                 CORES["verde"] if vitoria else CORES["vermelho"], 130)
         linhas = (
             ("OS ALIENS DESCOBRIRAM QUE ERA SO CHIADO.",
-             "NIVALDO: 'Et Bilu, o conhecimento era so isso: radio velho.'",
+             "CLEBERSON: 'Et Bilu, o conhecimento era so isso: radio velho.'",
              f"PONTOS: {self.pontos}")
             if vitoria else
             ("OS ALIENS ALCANCARAM ESTACAO AURORA.",
-             "NIVALDO: 'Eu so queria consertar o radio do tempo...'",
+             "CLEBERSON: 'Eu so queria consertar o radio do tempo...'",
              f"PONTOS: {self.pontos}")
         )
         for indice, linha in enumerate(linhas):
@@ -940,6 +1060,10 @@ def executar_selftest():
     random.seed(12345)
     jogo = Jogo()
     for _ in range(6):
+        if jogo.estado == "dialogo":
+            jogo.avancar_dialogo()
+        if jogo.estado == "jogo":
+            jogo.tiros_inimigos.clear()
         jogo.atualizar()
         jogo.desenhar()
     jogo.iniciar_partida()
@@ -966,6 +1090,10 @@ def executar_selftest():
             jogo.pausado = True
         elif frames == 190:
             jogo.pausado = False
+        if jogo.estado == "dialogo":
+            jogo.avancar_dialogo()
+        if jogo.estado == "jogo":
+            jogo.tiros_inimigos.clear()
         jogo.atualizar()
         jogo.desenhar()
         if jogo.estado in ("vitoria", "derrota"):
