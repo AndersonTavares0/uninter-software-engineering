@@ -14,6 +14,8 @@ alcancem a cidade.
 - **Atirar** — espaço
 - **Pausar** — P
 - **Silenciar** — M
+- **Avançar diálogos** — espaço, Enter ou clique
+- **Voltar ao menu** — Esc
 
 Sobreviva às cinco fases. Os drones entram pela direita e avançam para a
 esquerda; cada drone que cruza a borda esquerda atinge Estação Aurora e
@@ -28,8 +30,9 @@ As fases:
 4. **4ª fase** — 7 drones pesados (dourados)
 5. **5ª fase** — 8 interceptadores (cianos)
 
-Antes e depois de cada fase, diálogos pausados de Cleberson e da Central
-Aurora avançam a história (com um toque de
+Antes de cada fase e nos encerramentos, diálogos pausados de Cleberson e da
+Central Aurora avançam a história. O jogador controla o ritmo com espaço,
+Enter ou clique. As falas têm um toque de
 humor: "Et Bilu, você tinha razão: busque conhecimento...", "o nível de
 misantropia interplanetária bateu quatro", "agora vai ou racha, Estação
 Aurora").
@@ -39,11 +42,20 @@ Aurora").
 O jogo é renderizado diretamente em `960x540`; os sprites pixel art são
 autorais, ampliados por vizinho mais próximo (sem suavização) para manter os
 pixels nítidos. A nave de Cleberson e cinco famílias de inimigos são geradas
-por código próprio. O cenário de Estação Aurora tem camadas em parallax (serras,
+por código próprio. Os sons também são sintetizados pelo projeto. O cenário de
+Estação Aurora tem camadas em parallax (serras,
 prédios, telhados e fios) para transmitir movimento horizontal durante o
 combate. A interface usa a linguagem de um painel de rádio: azul-noite,
 verde de transmissão e alertas vermelhos na borda quando um drone se
 aproxima da cidade.
+
+Não são usados sprites, sons ou imagens externos. Os geradores de arte e som
+estão no próprio projeto e os detalhes de autoria estão em `CREDITOS.txt`.
+
+## Vitória e derrota
+
+- **Vitória** — sobreviva às cinco fases.
+- **Derrota** — perca as três vidas.
 
 ## Instalação e execução
 
@@ -62,6 +74,18 @@ pyinstaller --onefile --noconsole --name InvasaoPorEngano \
 
 O executável fica em `dist/`. Sons, ícone e sprites são gerados por código
 (`gera_sons.py`, `gera_icone.py` e `gera_sprites.py`).
+
+Para a entrega, `InvasaoPorEngano.zip` contém:
+
+```text
+InvasaoPorEngano.exe
+assets/
+README.txt
+CREDITOS.txt
+```
+
+O executável foi gerado com `--onefile` e `--noconsole`. Ele funciona no
+Windows sem instalar Python, Pygame ou outras dependências.
 
 ## Testes
 
