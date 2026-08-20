@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Gera sprites pixel art originais para Invasao Por Engano.
 
 Os desenhos sao criados em resolucao baixa e ampliados pelo jogo sem
@@ -43,19 +42,16 @@ def nave(frame):
     pygame.draw.rect(superficie, CHAMA, (0, 7, chama, 1))
     pygame.draw.rect(superficie, LARANJA, (2, 14, chama + 1, 3))
     pygame.draw.rect(superficie, CHAMA, (1, 15, chama, 1))
-    # Corpo de carrinho de manutencao com frente quadrada e traseira baixa.
     pygame.draw.rect(superficie, CONTORNO, (7, 7, 24, 10))
     pygame.draw.rect(superficie, ACO, (8, 8, 22, 8))
     pygame.draw.rect(superficie, ACO_CLARO, (21, 9, 8, 2))
     pygame.draw.rect(superficie, ACO_ESCURO, (9, 13, 12, 3))
-    # Cabine deslocada e carretel de cabo no teto.
     pygame.draw.rect(superficie, CONTORNO, (12, 2, 10, 7))
     pygame.draw.rect(superficie, VIDRO, (14, 3, 7, 4))
     pygame.draw.rect(superficie, VIDRO_CLARO, (15, 3, 4, 1))
     pygame.draw.circle(superficie, FITA, (27, 4), 4)
     pygame.draw.circle(superficie, CONTORNO, (27, 4), 2)
     pygame.draw.line(superficie, FITA, (27, 1), (31, 0), 1)
-    # Farol e fita isolante visiveis na lateral.
     pygame.draw.circle(superficie, BRANCO, (30, 12), 2)
     pygame.draw.line(superficie, FITA, (10, 8), (14, 16), 2)
     pygame.draw.rect(superficie, CONTORNO, (30, 9, 4, 5))

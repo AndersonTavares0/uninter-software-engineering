@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Gera os efeitos sonoros originais do jogo "Invasão por Engano".
 Todos os sons são sintetizados por código (formas de onda), sem nenhum
@@ -132,7 +131,6 @@ def tiro_inimigo():
 
 def fundo():
     """Música de fundo em loop: melodia leve de 'rádio da cidade'."""
-    # Melodia simples e alegre (escala maior)
     melodia = [
         (523.25, 0.42), (659.25, 0.42), (783.99, 0.42), (880.0, 0.42),
         (783.99, 0.42), (659.25, 0.42), (587.33, 0.42), (523.25, 0.42),
@@ -143,7 +141,6 @@ def fundo():
     for f, d in melodia:
         trilha += nota(f, d, volume=0.16)
         trilha += [0.0] * int(TAXA * 0.06)
-    # Chiado suave de rádio ao fundo, bem discreto
     chiado = ruido(len(trilha) / TAXA, volume=0.03, baixo=0.6)
     return misturar(trilha, chiado)
 

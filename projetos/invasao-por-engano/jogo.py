@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Invasao Por Engano - shooter horizontal em Python + Pygame.
 
 Cleberson conserta o radio comunitario de Estacao Aurora e, por acidente,
@@ -1012,7 +1011,6 @@ def executar_selftest():
         frames += 1
         teclas[pygame.K_w] = teclas[pygame.K_s] = False
         if jogo.drones:
-            # O drone mais proximo da cidade e o mais urgente no shooter lateral.
             alvo = min(jogo.drones, key=lambda drone: drone.x)
             centro_nave = jogo.nave.y + jogo.nave.altura / 2
             centro_alvo = alvo.y + 24
