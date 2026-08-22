@@ -21,7 +21,8 @@ Sobreviva às cinco fases. Os drones entram pela direita e avançam para a
 esquerda; cada drone que cruza a borda esquerda atinge Estação Aurora e
 custa 1 vida. A nave começa com 3 vidas e pode chegar a 4: na 3ª fase surge
 um único **kit de manutenção** — colete-o para ganhar +1 vida (sem excesso;
-um por partida, só se ainda não estiver com vida máxima). Você perde 1 vida
+um por partida, só se ainda não estiver com vida máxima). O HUD mostra sempre
+três corações; depois da coleta, exibe o selo `REPARO EXTRA`. Você perde 1 vida
 ao ser atingido por tiro alienígena, ao colidir com um drone ou quando um
 drone escapa para a cidade. Cada drone abatido rende 10 pontos.
 
@@ -98,7 +99,8 @@ python src/jogo.py --selftest
 
 Roda a lógica sem abrir janela (modo `dummy` do SDL) e verifica que o jogo
 progride pelas cinco fases, incluindo as cenas de diálogo, até uma vitória.
-Também valida quebra de texto, retratos e o kit único de vida extra.
+Também valida quebra de texto, retratos e o kit único de vida extra. O HUD
+mantém três corações e só mostra o indicador de reparo após a coleta.
 
 ## Licença
 

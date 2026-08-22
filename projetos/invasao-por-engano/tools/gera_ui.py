@@ -135,11 +135,24 @@ def kit_vida():
     return s
 
 
+def extra_vida():
+    """Indicador compacto do reparo extra ativo no HUD."""
+    s = pygame.Surface((12, 12), pygame.SRCALPHA)
+    pygame.draw.circle(s, CONTORNO, (6, 6), 6)
+    pygame.draw.circle(s, FITA, (6, 6), 5)
+    pygame.draw.rect(s, VERMELHO, (5, 2, 2, 8))
+    pygame.draw.rect(s, VERMELHO, (2, 5, 8, 2))
+    pygame.draw.rect(s, BRANCO, (5, 3, 2, 6))
+    pygame.draw.rect(s, BRANCO, (3, 5, 6, 2))
+    return s
+
+
 def main():
     os.makedirs(PASTA_SAIDA, exist_ok=True)
     salvar("retrato_cleberson.png", retrato_cleberson())
     salvar("retrato_central.png", retrato_central())
     salvar("kit_vida.png", kit_vida())
+    salvar("extra_vida.png", extra_vida())
 
 
 if __name__ == "__main__":

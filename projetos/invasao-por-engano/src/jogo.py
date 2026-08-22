@@ -183,7 +183,7 @@ def carregar_sprites():
 def carregar_ui():
     """Carrega retratos e kit de vida, ampliados com vizinho mais proximo."""
     ui = {}
-    for nome in ("retrato_cleberson", "retrato_central"):
+    for nome in ("retrato_cleberson", "retrato_central", "extra_vida"):
         arquivo = caminho_asset("ui", nome + ".png")
         if not os.path.exists(arquivo):
             raise FileNotFoundError(
@@ -1001,12 +1001,16 @@ class Jogo:
 
     def desenhar_hud(self):
         self.tela.blit(self.hud_superficie, (0, 0))
-        for indice in range(VIDA_MAX):
+        for indice in range(VIDA_INICIAL):
             desenhar_coracao(self.tela, 22 + indice * 34, 22, indice < self.nave.vida)
-        vida_txt = self.fonte_mini.render(f"{self.nave.vida}/{VIDA_MAX}", True, CORES["texto"])
-        self.tela.blit(vida_txt, vida_txt.get_rect(midleft=(162, 22)))
+        pontos_x = 150
+        if self.nave.vida > VIDA_INICIAL:
+            self.tela.blit(self.ui["extra_vida"], (140, 16))
+            extra = self.fonte_mini.render("REPARO EXTRA", True, CORES["amarelo"])
+            self.tela.blit(extra, extra.get_rect(midleft=(158, 22)))
+            pontos_x = 270
         pontos = self.fonte_media.render(f"PONTOS {self.pontos}", True, CORES["texto"])
-        self.tela.blit(pontos, pontos.get_rect(midleft=(205, 22)))
+        self.tela.blit(pontos, pontos.get_rect(midleft=(pontos_x, 22)))
         onda = self.fonte_media.render(f"FASE {self.onda_atual}/{TOTAL_FASES}", True, CORES["amarelo"])
         self.tela.blit(onda, onda.get_rect(center=(LARGURA // 2, 22)))
         restantes = self.fonte_media.render(f"DRONES {len(self.drones)}", True, CORES["texto"])

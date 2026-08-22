@@ -47,9 +47,10 @@ de implementação.
   próximo (nitidez). Referências externas orientam apenas o gênero visual e
   não são reutilizadas pelo projeto.
 
-- **Retratos e kit (assets/ui)** — retratos de Cleberson (técnico com headset)
-  e da Central Aurora (terminal CRT com antena) e o kit de manutenção gerados
-  por `tools/gera_ui.py` e ampliados por vizinho mais próximo.
+- **Retratos e kit (assets/ui)** — retratos de Cleberson (técnico com headset),
+  da Central Aurora (terminal CRT com antena), o kit de manutenção e o
+  indicador de reparo extra gerados por `tools/gera_ui.py` e ampliados por
+  vizinho mais próximo.
 
 - **Fase** — um grupo de inimigos. O jogo tem exatamente cinco fases
   (4, 5, 6, 7 e 8 inimigos). Vitória exige sobreviver a todas.
