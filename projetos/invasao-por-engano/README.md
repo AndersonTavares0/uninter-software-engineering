@@ -19,9 +19,11 @@ alcancem a cidade.
 
 Sobreviva às cinco fases. Os drones entram pela direita e avançam para a
 esquerda; cada drone que cruza a borda esquerda atinge Estação Aurora e
-custa 1 vida. A nave tem 3 pontos de vida: você perde 1 ao ser atingido por
-um tiro alienígena, ao colidir com um drone ou quando um drone escapa para a
-cidade. Cada drone abatido rende 10 pontos.
+custa 1 vida. A nave começa com 3 vidas e pode chegar a 4: na 3ª fase surge
+um único **kit de manutenção** — colete-o para ganhar +1 vida (sem excesso;
+um por partida, só se ainda não estiver com vida máxima). Você perde 1 vida
+ao ser atingido por tiro alienígena, ao colidir com um drone ou quando um
+drone escapa para a cidade. Cada drone abatido rende 10 pontos.
 
 As fases:
 1. **1ª fase** — 4 sondas lentas (verdes)
@@ -32,22 +34,22 @@ As fases:
 
 Antes de cada fase e nos encerramentos, diálogos pausados de Cleberson e da
 Central Aurora avançam a história. O jogador controla o ritmo com espaço,
-Enter ou clique. As falas têm um toque de
-humor: "Et Bilu, você tinha razão: busque conhecimento...", "o nível de
-misantropia interplanetária bateu quatro", "agora vai ou racha, Estação
-Aurora").
+Enter ou clique. As falas têm quebra automática e indicador `1/2`, com vozes
+distintas — Cleberson improvisado e ansioso, Central Aurora burocrática e
+seca — e humor próprio do universo (sem depender de memes externos).
 
 ## Direção visual
 
 O jogo é renderizado diretamente em `960x540`; os sprites pixel art são
 autorais, ampliados por vizinho mais próximo (sem suavização) para manter os
 pixels nítidos. A nave de Cleberson e cinco famílias de inimigos são geradas
-por código próprio. Os sons também são sintetizados pelo projeto. O cenário de
-Estação Aurora tem camadas em parallax (serras,
-prédios, telhados e fios) para transmitir movimento horizontal durante o
-combate. A interface usa a linguagem de um painel de rádio: azul-noite,
-verde de transmissão e alertas vermelhos na borda quando um drone se
-aproxima da cidade.
+por código próprio. Os retratos de Cleberson e da Central Aurora e o kit de
+manutenção vêm de `tools/gera_ui.py` e ficam em `assets/ui/`. Os sons também
+são sintetizados pelo projeto. O cenário de Estação Aurora tem camadas em
+parallax (serras, prédios, telhados e fios) para transmitir movimento
+horizontal durante o combate. A interface usa a linguagem de um painel de
+rádio: azul-noite, verde de transmissão e alertas vermelhos na borda quando
+um drone se aproxima da cidade.
 
 Não são usados sprites, sons ou imagens externos. Os geradores de arte e som
 estão no próprio projeto e os detalhes de autoria estão em `docs/CREDITOS.md`.
@@ -55,7 +57,7 @@ estão no próprio projeto e os detalhes de autoria estão em `docs/CREDITOS.md`
 ## Vitória e derrota
 
 - **Vitória** — sobreviva às cinco fases.
-- **Derrota** — perca as três vidas.
+- **Derrota** — perca todas as vidas (começa com 3, máximo 4 com o kit da 3ª fase).
 
 ## Instalação e execução
 
@@ -72,8 +74,9 @@ pyinstaller --onefile --noconsole --name InvasaoPorEngano \
   --icon assets/icone.ico --add-data "assets;assets" src/jogo.py
 ```
 
-O executável fica em `dist/`. Sons, ícone e sprites são gerados por código
-(`tools/gera_sons.py`, `tools/gera_icone.py` e `tools/gera_sprites.py`).
+O executável fica em `dist/`. Sons, ícone, sprites e interface são gerados
+por código (`tools/gera_sons.py`, `tools/gera_icone.py`, `tools/gera_sprites.py`
+e `tools/gera_ui.py`).
 
 Para a entrega, `InvasaoPorEngano.zip` contém:
 
@@ -95,6 +98,7 @@ python src/jogo.py --selftest
 
 Roda a lógica sem abrir janela (modo `dummy` do SDL) e verifica que o jogo
 progride pelas cinco fases, incluindo as cenas de diálogo, até uma vitória.
+Também valida quebra de texto, retratos e o kit único de vida extra.
 
 ## Licença
 

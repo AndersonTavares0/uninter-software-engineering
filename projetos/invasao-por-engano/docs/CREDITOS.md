@@ -5,8 +5,8 @@
 CÓDIGO E ARTE
 -------------
 Todo o código-fonte (`src/jogo.py`, `tools/gera_sprites.py`,
-`tools/gera_icone.py` e `tools/gera_sons.py`) é autoral.
-Toda a arte do jogo (naves, drones, cidade e cenário) é
+`tools/gera_icone.py`, `tools/gera_sons.py` e `tools/gera_ui.py`) é autoral.
+Toda a arte do jogo (naves, drones, retratos, kit, cidade e cenário) é
 desenhada por código com formas do Pygame - não há imagens externas.
 
 EFEITOS SONOROS

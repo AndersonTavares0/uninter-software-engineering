@@ -19,7 +19,9 @@ import pygame
 
 LARGURA, ALTURA = 960, 540
 FPS = 60
-VIDA_MAX = 3
+VIDA_INICIAL = 3
+VIDA_MAX = 4
+KIT_FASE = 3
 TITULO = "Invasao Por Engano"
 ESCALA_SPRITE = 3
 LIMITE_ESCAPE_DRONE = -30
@@ -83,39 +85,39 @@ VOLUMES = {
 VOLUME_MUSICA = 0.30
 DIALOGOS = {
     "inicio": [
-        ("CLEBERSON", "Central, confirma: eu so precisava apertar o botao azul?"),
-        ("CENTRAL AURORA", "Voce apertou o vermelho, Cleberson. Busque conhecimento no manual."),
-        ("CLEBERSON", "O manual esta embaixo da fita isolante. Vai ou racha!"),
+        ("CLEBERSON", "Central, confirma: eu só precisava apertar o botão azul?"),
+        ("CENTRAL AURORA", "Você apertou o vermelho, Cleberson. O manual dizia 'não apertar'."),
+        ("CLEBERSON", "O manual estava embaixo da fita isolante. Vai ou racha!"),
     ],
     "fases": [
         [
-            ("CENTRAL AURORA", "Primeira incursao detectada. Sao poucos, mas parecem mal-humorados."),
-            ("CLEBERSON", "Et Bilu, eu queria conhecimento. Recebi quatro drones."),
+            ("CENTRAL AURORA", "Primeira incursão detectada. Quatro sondas vêm pela direita."),
+            ("CLEBERSON", "Quatro? Eu só mandei 'ignorem o chiado' e eles entenderam 'venham brigar'."),
         ],
         [
-            ("CLEBERSON", "A cidade nao tem exercito. Tem cafe frio e esta nave."),
-            ("CENTRAL AURORA", "O nivel de misantropia interplanetaria subiu para quatro."),
+            ("CLEBERSON", "A cidade não tem exército. Só tem café frio e esta nave de manutenção."),
+            ("CENTRAL AURORA", "Interferência subiu. Cinco drones com oscilação. Mantenha a rota."),
         ],
         [
-            ("CLEBERSON", "Eles trouxeram caças. Isso ja nao e mais uma visita tecnica."),
-            ("CENTRAL AURORA", "Mantenha a calma. Ou finja. A camara esta gravando."),
+            ("CENTRAL AURORA", "Seis caças rápidos a caminho. Eles pararam de sondar e vieram pra cima."),
+            ("CLEBERSON", "Se eu passar dessa, prometo ler o manual inteiro. Com lupa."),
         ],
         [
-            ("CLEBERSON", "Esses dourados estao brilhando mais que meu salario atrasado."),
-            ("CENTRAL AURORA", "Fase quatro. A estrategia oficial continua sendo improvisar."),
+            ("CLEBERSON", "Esses dourados brilham mais que meu salário atrasado. Que exagero."),
+            ("CENTRAL AURORA", "Fase quatro. Estratégia oficial continua sendo improvisar e não ser atingido."),
         ],
         [
-            ("CLEBERSON", "Ultima fase. Agora vai ou racha, Estacao Aurora."),
-            ("CENTRAL AURORA", "Se sobreviver, prometemos consertar o radio sem voce."),
+            ("CLEBERSON", "Última fase. Agora vai ou racha, Estação Aurora."),
+            ("CENTRAL AURORA", "Se segurar esta, a gente conserta o rádio sem você encostar de novo."),
         ],
     ],
     "vitoria": [
-        ("CENTRAL AURORA", "Todas as cinco fases foram neutralizadas. A invasao acabou por engano."),
-        ("CLEBERSON", "Eu disse: era so chiado. Agora alguem busque conhecimento sobre ferias."),
+        ("CENTRAL AURORA", "Todas as cinco fases neutralizadas. A invasão acabou por engano."),
+        ("CLEBERSON", "Eu avisei: era só chiado. Alguém me deve férias e um manual novo."),
     ],
     "derrota": [
-        ("CENTRAL AURORA", "Perdemos o contato com Estacao Aurora."),
-        ("CLEBERSON", "Eu so queria consertar o radio do tempo..."),
+        ("CENTRAL AURORA", "Perdemos contato com Estação Aurora. Os drones alcançaram a cidade."),
+        ("CLEBERSON", "Eu só queria consertar o rádio do tempo..."),
     ],
 }
 
@@ -176,6 +178,48 @@ def carregar_sprites():
         sprites[nome] = pygame.transform.scale(
             imagem, (largura * ESCALA_SPRITE, altura * ESCALA_SPRITE))
     return sprites
+
+
+def carregar_ui():
+    """Carrega retratos e kit de vida, ampliados com vizinho mais proximo."""
+    ui = {}
+    for nome in ("retrato_cleberson", "retrato_central"):
+        arquivo = caminho_asset("ui", nome + ".png")
+        if not os.path.exists(arquivo):
+            raise FileNotFoundError(
+                f"UI ausente: {arquivo}. Execute tools/gera_ui.py antes de jogar."
+            )
+        imagem = pygame.image.load(arquivo).convert_alpha()
+        largura, altura = imagem.get_size()
+        ui[nome] = pygame.transform.scale(
+            imagem, (largura * ESCALA_SPRITE, altura * ESCALA_SPRITE))
+    arquivo = caminho_asset("ui", "kit_vida.png")
+    if not os.path.exists(arquivo):
+        raise FileNotFoundError(
+            f"UI ausente: {arquivo}. Execute tools/gera_ui.py antes de jogar."
+        )
+    imagem = pygame.image.load(arquivo).convert_alpha()
+    largura, altura = imagem.get_size()
+    ui["kit_vida"] = pygame.transform.scale(
+        imagem, (largura * ESCALA_SPRITE, altura * ESCALA_SPRITE))
+    return ui
+
+
+def quebrar_texto(texto, fonte, largura_max):
+    palavras = texto.split()
+    linhas = []
+    atual = ""
+    for palavra in palavras:
+        teste = (atual + " " + palavra).strip()
+        if fonte.size(teste)[0] <= largura_max:
+            atual = teste
+        else:
+            if atual:
+                linhas.append(atual)
+            atual = palavra
+    if atual:
+        linhas.append(atual)
+    return linhas if linhas else [texto]
 
 
 class Estrela:
@@ -275,7 +319,7 @@ class Nave:
         self.x = 213.0
         self.y = (ALTURA - self.altura) / 2
         self.vel = 6.5
-        self.vida = VIDA_MAX
+        self.vida = VIDA_INICIAL
         self.invulneravel = 0
         self.cooldown_tiro = 0
 
@@ -386,6 +430,39 @@ class Drone:
         tela.blit(self.imagem(sprites, tempo), (int(self.x), int(self.y)))
 
 
+class KitVida:
+    """Kit de manutencao que concede uma vida extra, sem excesso."""
+
+    def __init__(self, x, y):
+        self.x = x
+        self.y_base = y
+        self.y = y
+        self.velocidade = 2.6
+        self.fase = random.uniform(0, math.tau)
+        self.coletado = False
+
+    @property
+    def retangulo(self):
+        return pygame.Rect(int(self.x) + 6, int(self.y) + 6, 42, 30)
+
+    def atualizar(self):
+        self.x -= self.velocidade
+        self.fase += 0.08
+        self.y = self.y_base + math.sin(self.fase) * 10
+        self.y = max(LIMITE_NAVE_CIMA, min(LIMITE_NAVE_BAIXO - 36, self.y))
+
+    def desenhar(self, tela, sprite, tempo):
+        brilho = 1 if (tempo // 12) % 2 == 0 else 0
+        if brilho:
+            pygame.draw.rect(tela, (255, 240, 120, 45),
+                             (int(self.x) - 4, int(self.y) - 4, 62, 50), border_radius=8)
+        tela.blit(sprite, (int(self.x), int(self.y)))
+        # Pequeno brilho pulsante
+        if (tempo // 8) % 2 == 0:
+            pygame.draw.rect(tela, (255, 255, 255, 90),
+                             (int(self.x) + 14, int(self.y) + 6, 12, 2))
+
+
 class Explosao:
     """Explosao curta com particulas quadradas para combinar com pixel art."""
 
@@ -471,6 +548,7 @@ class Jogo:
         self.fonte_grande = pygame.font.Font(None, 60)
         self.fonte_contagem = pygame.font.Font(None, 120)
         self.sprites = carregar_sprites()
+        self.ui = carregar_ui()
         self.sons = carregar_sons()
         self.mudo = False
         self.iniciar_musica()
@@ -563,6 +641,8 @@ class Jogo:
         self.tiros_inimigos = []
         self.drones = []
         self.explosoes = []
+        self.kit = None
+        self.kit_coletado = False
         self.onda_atual = 0
         self.onda_fase = "contagem"
         self.contador = 0
@@ -588,7 +668,20 @@ class Jogo:
             x = LARGURA + 42 + indice * 135
             y = random.randint(80, 430)
             self.drones.append(Drone(x, y, configuracao))
+        self.tentar_surgir_kit()
         self.som("onda")
+
+    def tentar_surgir_kit(self):
+        if self.kit_coletado or self.kit is not None:
+            return
+        if self.onda_atual != KIT_FASE:
+            return
+        if self.nave.vida >= VIDA_MAX:
+            return
+        # Um unico kit na fase intermediaria
+        x = LARGURA + 260
+        y = random.randint(100, 420)
+        self.kit = KitVida(x, y)
 
     def abrir_dialogo(self, tipo, fase=0):
         self.dialogo_tipo = tipo
@@ -731,6 +824,7 @@ class Jogo:
                 self.som("tiro")
         self.atualizar_tiros()
         self.atualizar_drones()
+        self.atualizar_kit()
         for explosao in self.explosoes:
             explosao.atualizar()
         self.explosoes = [explosao for explosao in self.explosoes if explosao.vida > 0]
@@ -787,8 +881,27 @@ class Jogo:
             elif drone.x < LIMITE_ESCAPE_DRONE:
                 self.drones.remove(drone)
                 if self.aplicar_dano_na_nave(16, drone.y + 24):
-                    self.aviso = "O DRONE ALCANCOU A CIDADE!"
+                    self.aviso = "O DRONE ALCANÇOU A CIDADE!"
                     self.aviso_tempo = 70
+
+    def atualizar_kit(self):
+        if self.kit is None:
+            return
+        self.kit.atualizar()
+        if self.kit.retangulo.colliderect(self.nave.retangulo):
+            if self.nave.vida < VIDA_MAX:
+                self.nave.vida += 1
+                self.kit_coletado = True
+                self.aviso = "KIT DE MANUTENÇÃO! +1 VIDA"
+                self.aviso_tempo = 90
+                self.som("onda")
+                self.explosoes.append(Explosao(self.kit.x + 20, self.kit.y + 14, pequena=True))
+            else:
+                self.aviso = "VIDA MÁXIMA!"
+                self.aviso_tempo = 60
+            self.kit = None
+        elif self.kit.x < -60:
+            self.kit = None
 
     def desenhar_cenario(self):
         self.tela.blit(self.ceu, (0, 0))
@@ -829,30 +942,30 @@ class Jogo:
         ret = titulo.get_rect(center=(LARGURA // 2, 200))
         self.tela.blit(sombra, ret.move(3, 3))
         self.tela.blit(titulo, ret)
-        self.texto_centralizado("ESTACAO AURORA PRECISA DE VOCE",
+        self.texto_centralizado("ESTAÇÃO AURORA PRECISA DE VOCÊ",
                                 self.fonte_media, CORES["amarelo"], 262)
-        self.texto_centralizado("TRABALHO DE LINGUAGEM DE PROGRAMACAO - UNINTER",
+        self.texto_centralizado("TRABALHO DE LINGUAGEM DE PROGRAMAÇÃO - UNINTER",
                                 self.fonte_pequena, CORES["texto"], 300)
         if (self.tempo // 28) % 2 == 0:
-            self.texto_centralizado("CLIQUE OU ESPACO PARA CONTINUAR",
+            self.texto_centralizado("CLIQUE OU ESPAÇO PARA CONTINUAR",
                                     self.fonte_media, CORES["texto"], 460)
 
     def desenhar_menu(self):
         self.texto_centralizado(TITULO.upper(), self.fonte_titulo, CORES["texto"], 82)
-        self.texto_centralizado(f"SOBREVIVA AS {TOTAL_FASES} FASES DE DRONES",
+        self.texto_centralizado(f"SOBREVIVA ÀS {TOTAL_FASES} FASES DE DRONES",
                                 self.fonte_media, CORES["amarelo"], 122)
-        self.texto_centralizado("CLEBERSON: 'Eu so queria consertar o radio do tempo...'",
+        self.texto_centralizado("CLEBERSON: 'Eu só queria consertar o rádio do tempo...'",
                                 self.fonte_pequena, CORES["texto"], 146, False)
         painel = pygame.Rect(230, 166, 500, 158)
         superficie = pygame.Surface(painel.size, pygame.SRCALPHA)
         superficie.fill((12, 16, 44, 205))
         self.tela.blit(superficie, painel.topleft)
         pygame.draw.rect(self.tela, CORES["painel_borda"], painel, 2, border_radius=8)
-        self.texto_centralizado("RADIO COMUNITARIO DE ESTACAO AURORA",
+        self.texto_centralizado("RÁDIO COMUNITÁRIO DE ESTAÇÃO AURORA",
                                 self.fonte_mini, CORES["amarelo"], 186, False)
         comandos = (
             "WASD / SETAS: MOVER",
-            "ESPACO: CANHAO DE PULSO",
+            "ESPAÇO: CANHÃO DE PULSO",
             "DRONES QUE PASSAREM ATINGEM A CIDADE",
             "P: PAUSA   M: MUDO",
         )
@@ -864,6 +977,8 @@ class Jogo:
     def desenhar_jogo(self):
         for drone in self.drones:
             drone.desenhar(self.tela, self.sprites, self.tempo)
+        if self.kit is not None:
+            self.kit.desenhar(self.tela, self.ui["kit_vida"], self.tempo)
         for tiro in self.tiros_inimigos:
             tiro.desenhar(self.tela, self.sprites["tiro_inimigo"])
         for explosao in self.explosoes:
@@ -887,34 +1002,30 @@ class Jogo:
     def desenhar_hud(self):
         self.tela.blit(self.hud_superficie, (0, 0))
         for indice in range(VIDA_MAX):
-            desenhar_coracao(self.tela, 24 + indice * 40, 22, indice < self.nave.vida)
+            desenhar_coracao(self.tela, 22 + indice * 34, 22, indice < self.nave.vida)
+        vida_txt = self.fonte_mini.render(f"{self.nave.vida}/{VIDA_MAX}", True, CORES["texto"])
+        self.tela.blit(vida_txt, vida_txt.get_rect(midleft=(162, 22)))
         pontos = self.fonte_media.render(f"PONTOS {self.pontos}", True, CORES["texto"])
-        self.tela.blit(pontos, pontos.get_rect(midleft=(150, 22)))
+        self.tela.blit(pontos, pontos.get_rect(midleft=(205, 22)))
         onda = self.fonte_media.render(f"FASE {self.onda_atual}/{TOTAL_FASES}", True, CORES["amarelo"])
         self.tela.blit(onda, onda.get_rect(center=(LARGURA // 2, 22)))
         restantes = self.fonte_media.render(f"DRONES {len(self.drones)}", True, CORES["texto"])
         self.tela.blit(restantes, restantes.get_rect(midright=(LARGURA - 24, 22)))
-        self.texto_centralizado(f"SOBREVIVA AS {TOTAL_FASES} FASES DE DRONES",
+        self.texto_centralizado(f"SOBREVIVA ÀS {TOTAL_FASES} FASES DE DRONES",
                                 self.fonte_mini, CORES["texto"], 526, False)
 
     def desenhar_retrato(self, centro, interlocutor):
-        """Retrato simples e autoral para transformar fala em cena de dialogo."""
+        """Retrato autoral em pixel art, distinto entre Cleberson e Central."""
         x, y = centro
         pygame.draw.rect(self.tela, (22, 30, 61), (x - 72, y - 72, 144, 144), border_radius=10)
         pygame.draw.rect(self.tela, CORES["painel_borda"], (x - 72, y - 72, 144, 144), 2, border_radius=10)
-        if interlocutor == "CLEBERSON":
-            pygame.draw.circle(self.tela, (224, 177, 131), (x, y - 8), 30)
-            pygame.draw.rect(self.tela, (53, 37, 39), (x - 31, y - 40, 62, 22), border_radius=9)
-            pygame.draw.rect(self.tela, (226, 190, 44), (x - 43, y + 23, 86, 48), border_radius=8)
-            pygame.draw.rect(self.tela, (92, 137, 187), (x + 22, y + 34, 24, 10))
-            pygame.draw.circle(self.tela, CORES["texto"], (x - 11, y - 9), 3)
-            pygame.draw.circle(self.tela, CORES["texto"], (x + 11, y - 9), 3)
-            pygame.draw.line(self.tela, (93, 45, 45), (x - 8, y + 8), (x + 8, y + 8), 3)
+        chave = "retrato_cleberson" if interlocutor == "CLEBERSON" else "retrato_central"
+        sprite = self.ui.get(chave) if hasattr(self, "ui") else None
+        if sprite is not None:
+            self.tela.blit(sprite, (x - 72, y - 72))
         else:
-            pygame.draw.circle(self.tela, CORES["ciano"], (x, y), 38, 5)
-            pygame.draw.circle(self.tela, (21, 37, 65), (x, y), 26)
-            pygame.draw.line(self.tela, CORES["ciano"], (x - 17, y), (x + 17, y), 4)
-            pygame.draw.line(self.tela, CORES["ciano"], (x, y - 17), (x, y + 17), 4)
+            # Fallback geométrico caso o asset falhe
+            pygame.draw.circle(self.tela, (224, 177, 131), (x, y - 8), 30)
 
     def desenhar_dialogo(self):
         """Cena de dialogo pausada: o jogador avanca manualmente."""
@@ -923,6 +1034,7 @@ class Jogo:
         self.tela.blit(escurecer, (0, 0))
         linhas = self.linhas_dialogo()
         interlocutor, fala = linhas[self.dialogo_indice]
+        total = len(linhas)
         self.desenhar_retrato((145, 276), interlocutor)
         painel = pygame.Rect(245, 204, 600, 144)
         superficie = pygame.Surface(painel.size, pygame.SRCALPHA)
@@ -932,18 +1044,21 @@ class Jogo:
         titulos = {
             "inicio": "BRIEFING INICIAL",
             "fases": f"FASE {self.dialogo_fase}/{TOTAL_FASES}",
-            "vitoria": "EPILOGO: MISSAO CUMPRIDA",
-            "derrota": "EPILOGO: SINAL PERDIDO",
+            "vitoria": "EPÍLOGO: MISSÃO CUMPRIDA",
+            "derrota": "EPÍLOGO: SINAL PERDIDO",
         }
         self.texto_centralizado(titulos[self.dialogo_tipo], self.fonte_mini,
                                 CORES["verde"], 222, False)
-        nome = self.fonte_media.render(interlocutor, True, CORES["amarelo"])
-        self.tela.blit(nome, (270, 242))
-        fala_imagem = self.fonte_pequena.render(fala, True, CORES["texto"])
-        self.tela.blit(fala_imagem, fala_imagem.get_rect(midleft=(270, 282)))
-        prompt = "ESPACO / ENTER: CONTINUAR"
+        nome_txt = f"{interlocutor}  •  {self.dialogo_indice + 1}/{total}"
+        nome = self.fonte_media.render(nome_txt, True, CORES["amarelo"])
+        self.tela.blit(nome, (270, 240))
+        falas = quebrar_texto(fala, self.fonte_pequena, 545)
+        for i, linha in enumerate(falas[:3]):
+            img = self.fonte_pequena.render(linha, True, CORES["texto"])
+            self.tela.blit(img, (270, 266 + i * 20))
+        prompt = "ESPAÇO / ENTER / CLIQUE PARA CONTINUAR  ▶"
         if (self.tempo // 24) % 2 == 0:
-            self.texto_centralizado(prompt, self.fonte_pequena, CORES["texto"], 414, False)
+            self.texto_centralizado(prompt, self.fonte_mini, CORES["texto"], 414, False)
 
     def desenhar_chiado(self):
         superficie = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
@@ -960,7 +1075,7 @@ class Jogo:
             return
         self.tela.blit(self.alerta_superficie, (0, 0))
         if (self.tempo // 20) % 2 == 0:
-            self.texto_centralizado("INVASOR PROXIMO DA CIDADE",
+            self.texto_centralizado("INVASOR PRÓXIMO DA CIDADE",
                                     self.fonte_pequena, CORES["vermelho"], 64)
 
     def desenhar_pausa(self):
@@ -975,10 +1090,10 @@ class Jogo:
         escurecer.fill((0, 0, 0, 160))
         self.tela.blit(escurecer, (0, 0))
         vitoria = self.estado == "vitoria"
-        self.texto_centralizado("VITORIA!" if vitoria else "DERROTA",
+        self.texto_centralizado("VITÓRIA!" if vitoria else "DERROTA",
                                 self.fonte_grande,
                                 CORES["verde"] if vitoria else CORES["vermelho"], 130)
-        mensagem = "TODAS AS FASES CONCLUIDAS" if vitoria else "A CIDADE PRECISA DE OUTRA TENTATIVA"
+        mensagem = "TODAS AS FASES CONCLUÍDAS" if vitoria else "A CIDADE PRECISA DE OUTRA TENTATIVA"
         self.texto_centralizado(mensagem, self.fonte_media, CORES["texto"], 220)
         self.texto_centralizado(f"PONTOS: {self.pontos}", self.fonte_media,
                                 CORES["amarelo"], 264)
@@ -1034,8 +1149,52 @@ def executar_selftest():
         f"selftest: estado={jogo.estado} onda={jogo.onda_atual} "
         f"vida={jogo.nave.vida} pontos={jogo.pontos} frames={frames}"
     )
+    if jogo.estado != "vitoria" or jogo.onda_atual != TOTAL_FASES:
+        pygame.quit()
+        return 1
+    # Teste dedicado a diálogos e kit sem interferir na vitória
+    assert VIDA_INICIAL == 3 and VIDA_MAX == 4, "Vida inicial/max inválidos"
+    assert all(jogo.fonte_pequena.size(fala)[0] <= 860 for _, fala in DIALOGOS["inicio"]), "Fala inicial muito longa"
+    # Quebra de texto não deve estourar o painel de 545px
+    for _, fala in DIALOGOS["inicio"]:
+        linhas = quebrar_texto(fala, jogo.fonte_pequena, 545)
+        assert len(linhas) <= 3, f"Fala excede 3 linhas: {fala}"
+    for fase in DIALOGOS["fases"]:
+        for _, fala in fase:
+            assert len(quebrar_texto(fala, jogo.fonte_pequena, 545)) <= 3
+    random.seed(999)
+    jogo2 = Jogo()
+    jogo2.iniciar_partida()
+    while jogo2.estado == "dialogo":
+        jogo2.avancar_dialogo()
+        jogo2.atualizar()
+    jogo2.nave.vida = 2
+    jogo2.onda_atual = KIT_FASE
+    jogo2.kit = None
+    jogo2.kit_coletado = False
+    jogo2.tentar_surgir_kit()
+    assert jogo2.kit is not None, "Kit deveria surgir na fase 3 com vida < max"
+    jogo2.kit.x = jogo2.nave.x + 10
+    jogo2.kit.y = jogo2.nave.y + 10
+    jogo2.kit.y_base = jogo2.kit.y
+    jogo2.atualizar_kit()
+    assert jogo2.nave.vida == 3, "Kit deveria conceder +1 vida"
+    assert jogo2.kit is None and jogo2.kit_coletado, "Kit deveria sumir após coleta"
+    jogo2.tentar_surgir_kit()
+    assert jogo2.kit is None, "Kit não deve surgir duas vezes"
+    jogo2.nave.vida = VIDA_MAX
+    jogo2.kit_coletado = False
+    jogo2.onda_atual = KIT_FASE
+    jogo2.tentar_surgir_kit()
+    assert jogo2.kit is None, "Kit não deve surgir com vida máxima"
+    # Teste de limite: vida nunca passa de VIDA_MAX
+    jogo2.nave.vida = VIDA_MAX
+    jogo2.kit = KitVida(jogo2.nave.x + 10, jogo2.nave.y + 10)
+    jogo2.kit_coletado = False
+    jogo2.atualizar_kit()
+    assert jogo2.nave.vida == VIDA_MAX, "Vida não pode exceder VIDA_MAX"
     pygame.quit()
-    return 0 if jogo.estado == "vitoria" and jogo.onda_atual == TOTAL_FASES else 1
+    return 0
 
 
 def main():

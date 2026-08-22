@@ -47,12 +47,21 @@ de implementação.
   próximo (nitidez). Referências externas orientam apenas o gênero visual e
   não são reutilizadas pelo projeto.
 
+- **Retratos e kit (assets/ui)** — retratos de Cleberson (técnico com headset)
+  e da Central Aurora (terminal CRT com antena) e o kit de manutenção gerados
+  por `tools/gera_ui.py` e ampliados por vizinho mais próximo.
+
 - **Fase** — um grupo de inimigos. O jogo tem exatamente cinco fases
   (4, 5, 6, 7 e 8 inimigos). Vitória exige sobreviver a todas.
 
-- **Vida (3 pontos)** — recurso do jogador. Perde 1 ponto ao receber tiro
-  inimigo, colidir com drone ou deixar um drone escapar para a cidade.
-  Zerar = derrota.
+- **Vida (3 → máx. 4)** — recurso do jogador. Começa com 3, pode chegar a 4
+  com um único kit de manutenção que surge na 3ª fase (se ainda não estiver
+  no máximo). Perde 1 ponto ao receber tiro inimigo, colidir com drone ou
+  deixar um drone escapar para a cidade. Zerar = derrota.
+
+- **Kit de manutenção** — pickup raro que concede +1 vida. Surge no máximo
+  uma vez por partida, na 3ª fase, desliza para a esquerda e desaparece se
+  sair da tela. Não surge se o jogador já estiver com 4 vidas.
 
 - **Invulnerabilidade** — período breve após levar dano em que o jogador não
   pode ser ferido de novo (representado visualmente pela nave piscando).
@@ -65,6 +74,7 @@ de implementação.
   antes e depois de cada fase e nas telas finais.
   Incluem alusões sutis a memes (Et Bilu / "busque conhecimento",
   "misantropia" / "vai ou racha") sem citar nomes, manter o roteiro próprio.
+  Cada fala tem até três linhas com quebra automática e indicador `1/2`.
 
 - **O chiado na tela** — efeito visual de interferência de rádio (scanlines)
   exibido quando o jogador leva dano ou quando uma nova onda se aproxima.
