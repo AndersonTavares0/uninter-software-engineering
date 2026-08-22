@@ -35,9 +35,10 @@ de implementação.
   pela direita; Cleberson voa na rota e dispara pulsos para a direita. Um drone
   que cruza a borda esquerda atinge a cidade e custa 1 vida.
 
-- **Cenário em parallax** — camadas de serras, cidade, telhados e fios que se
-  deslocam em velocidades diferentes. Dá sensação de voo sem objetos fixos em
-  primeiro plano.
+- **Cenário em parallax** — camadas de montanhas arredondadas, baía, skyline
+  costeiro, morros, telhados e fios que se deslocam em velocidades diferentes.
+  A composição é inspirada na atmosfera do Rio de Janeiro, mas Estação Aurora
+  continua fictícia e não reproduz pontos turísticos reais.
 
 - **Alerta de borda** — faixa vermelha à esquerda que acende quando um drone
   se aproxima da cidade (feedback de perigo iminente).
@@ -79,6 +80,10 @@ de implementação.
 
 - **O chiado na tela** — efeito visual de interferência de rádio (scanlines)
   exibido quando o jogador leva dano ou quando uma nova onda se aproxima.
+
+- **Tiros** — o pulso do jogador é curto, grave e ciano, como um canhão
+  improvisado; o tiro inimigo é mais escuro e grave, com interferência breve.
+  Os dois foram desenhados para permanecerem audíveis sem dominar a música.
 
 ## Decisões registradas
 

@@ -79,7 +79,7 @@ VOLUMES = {
     "dano": 0.50,
     "explosao": 0.50,
     "onda": 0.50,
-    "tiro_inimigo": 0.18,
+    "tiro_inimigo": 0.14,
     "vitoria": 0.55,
 }
 VOLUME_MUSICA = 0.18
@@ -261,21 +261,45 @@ class CamadaParallax:
 
 
 def gerar_serras():
+    """Montanhas arredondadas de uma cidade costeira ficticia."""
     largura = 1400
     tela = pygame.Surface((largura, ALTURA), pygame.SRCALPHA)
-    pontos = [(0, ALTURA)]
-    x = -40
-    while x < largura + 40:
-        topo = random.randint(330, 390)
-        pontos.extend(((x, ALTURA), (x + 72, topo), (x + 156, ALTURA)))
-        x += random.randint(126, 192)
-    pontos.append((largura, ALTURA))
-    pygame.draw.polygon(tela, CORES["serras"], pontos)
+    pygame.draw.polygon(
+        tela, (22, 50, 78),
+        [(0, 420), (90, 380), (180, 390), (285, 300), (360, 335),
+         (455, 405), (570, 352), (675, 388), (790, 314), (900, 350),
+         (1010, 405), (1125, 345), (1235, 380), (1325, 315), (1400, 360),
+         (1400, ALTURA), (0, ALTURA)],
+    )
+    pygame.draw.polygon(
+        tela, CORES["serras"],
+        [(0, 448), (110, 410), (205, 425), (310, 346), (382, 373),
+         (500, 438), (625, 395), (730, 430), (850, 365), (940, 392),
+         (1060, 444), (1170, 388), (1280, 420), (1370, 360), (1400, 378),
+         (1400, ALTURA), (0, ALTURA)],
+    )
+    for x, y in ((310, 346), (850, 365), (1370, 360)):
+        pygame.draw.line(tela, (57, 78, 107), (x, y), (x + 55, y + 45), 2)
+    return tela
+
+
+def gerar_baia():
+    """Baia distante com reflexos de luz, inspirada em paisagem costeira."""
+    largura = 1400
+    tela = pygame.Surface((largura, ALTURA), pygame.SRCALPHA)
+    pygame.draw.rect(tela, (13, 45, 71, 210), (0, 382, largura, 116))
+    pygame.draw.line(tela, (62, 116, 135, 170), (0, 386), (largura, 386), 2)
+    for y in range(398, 492, 13):
+        pygame.draw.line(tela, (31, 86, 109, 125), (0, y), (largura, y), 1)
+    for x in range(35, largura, 87):
+        comprimento = random.randint(10, 34)
+        pygame.draw.line(tela, (245, 196, 83, 115), (x, 418), (x + comprimento, 418), 2)
+        pygame.draw.line(tela, (92, 202, 213, 90), (x + 14, 447), (x + comprimento + 5, 447), 1)
     return tela
 
 
 def gerar_cidade():
-    """Predios com janelas e caixas-d'agua em uma faixa repetivel."""
+    """Skyline costeiro com apartamentos, morros e luzes quentes."""
     largura = 1400
     tela = pygame.Surface((largura, ALTURA), pygame.SRCALPHA)
     x = 0
@@ -283,7 +307,8 @@ def gerar_cidade():
         predio_largura = random.randint(55, 105)
         predio_altura = random.randint(120, 210)
         y = ALTURA - predio_altura
-        pygame.draw.rect(tela, CORES["cidade"], (x, y, predio_largura, predio_altura))
+        cor_predio = random.choice((CORES["cidade"], (27, 34, 63), (31, 40, 70)))
+        pygame.draw.rect(tela, cor_predio, (x, y, predio_largura, predio_altura))
         pygame.draw.line(tela, (42, 53, 90), (x, y), (x + predio_largura - 1, y))
         for janela_x in range(x + 12, x + predio_largura - 8, 22):
             for janela_y in range(y + 16, ALTURA - 18, 28):
@@ -292,12 +317,20 @@ def gerar_cidade():
         if random.random() < 0.22:
             pygame.draw.rect(tela, (42, 53, 90), (x + predio_largura // 2 - 3, y - 27, 6, 27))
             pygame.draw.rect(tela, (55, 69, 108), (x + predio_largura // 2 - 15, y - 36, 30, 12))
+        if random.random() < 0.16:
+            pygame.draw.polygon(tela, (32, 45, 63), [(x, y), (x + predio_largura // 2, y - 20),
+                                                      (x + predio_largura, y),])
         x += predio_largura + random.randint(6, 21)
+    for x in range(20, largura, 170):
+        base = random.randint(405, 452)
+        pygame.draw.line(tela, (15, 30, 45), (x, base), (x + 28, base - 48), 4)
+        pygame.draw.line(tela, (15, 30, 45), (x + 28, base - 48), (x + 54, base), 3)
+        pygame.draw.circle(tela, (44, 79, 71), (x + 28, base - 55), 7)
     return tela
 
 
 def gerar_primeiro_plano():
-    """Telhados e fios que passam mais rapido diante da cidade."""
+    """Telhados, postes e fios de um bairro costeiro em primeiro plano."""
     largura = 1400
     tela = pygame.Surface((largura, ALTURA), pygame.SRCALPHA)
     pygame.draw.rect(tela, CORES["frente"], (0, 498, largura, 42))
@@ -307,6 +340,7 @@ def gerar_primeiro_plano():
                             [(x, 498), (x + 66, 498 - altura), (x + 138, 498), (x + 138, 540), (x, 540)])
         pygame.draw.line(tela, (57, 65, 95), (x + 15, 432), (x + 15, 498))
         pygame.draw.line(tela, (57, 65, 95), (x + 15, 441), (x + 144, 453))
+        pygame.draw.line(tela, (30, 38, 58), (x + 15, 447), (x + 156, 426), 2)
     return tela
 
 
@@ -555,6 +589,7 @@ class Jogo:
         self.ceu = self.gerar_ceu()
         self.estrelas = [Estrela() for _ in range(80)]
         self.serras = CamadaParallax(gerar_serras(), 0.36)
+        self.baia = CamadaParallax(gerar_baia(), 0.55)
         self.cidade = CamadaParallax(gerar_cidade(), 1.2)
         self.frente = CamadaParallax(gerar_primeiro_plano(), 2.55)
         self.linhas_velocidade = []
@@ -908,6 +943,7 @@ class Jogo:
         for estrela in self.estrelas:
             estrela.desenhar(self.tela)
         self.serras.desenhar(self.tela)
+        self.baia.desenhar(self.tela)
         self.cidade.desenhar(self.tela)
         for x, y, tamanho in self.linhas_velocidade:
             pygame.draw.line(self.tela, (94, 127, 181), (int(x), y), (int(x + tamanho), y))

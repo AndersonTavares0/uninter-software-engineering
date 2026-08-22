@@ -89,7 +89,11 @@ def misturar(*canais):
 
 
 def tiro():
-    return seno_com_sweep(950.0, 260.0, 0.13, volume=0.45)
+    """Pulso curto e macio do canhao improvisado de Cleberson."""
+    corpo = seno_com_sweep(420.0, 170.0, 0.095, volume=0.20)
+    brilho = seno_com_sweep(980.0, 520.0, 0.045, volume=0.08)
+    estalo = seno_com_sweep(1800.0, 900.0, 0.018, volume=0.035)
+    return misturar(corpo, brilho, estalo)
 
 
 def clique():
@@ -125,8 +129,10 @@ def onda():
 
 
 def tiro_inimigo():
-    """Blip rápido descendente, diferente do tiro do jogador."""
-    return seno_com_sweep(500.0, 180.0, 0.09, volume=0.3)
+    """Pulso grave de nave alienigena, separado do tiro do jogador."""
+    corpo = seno_com_sweep(240.0, 95.0, 0.105, volume=0.13)
+    interferencia = ruido(0.055, volume=0.035, baixo=0.72)
+    return misturar(corpo, interferencia)
 
 
 def fundo():
