@@ -27,9 +27,9 @@ de implementação.
   lanternas, fita isolante e canhão de pulso improvisado. Não é uma nave de
   guerra; o humor vem da improvisação.
 
-- **Drones / naves alienígenas** — inimigos. Pequenas naves de ataque que
-  entram pela direita, oscilam verticalmente (a partir da 2ª onda) e disparam
-  para a esquerda. Organizados em ondas.
+- **Drones / naves alienígenas** — inimigos. Sondas, interceptadores, caças,
+  cruzadores e naves finais que entram pela direita, oscilam verticalmente
+  (a partir da 2ª onda) e disparam para a esquerda. Organizados em ondas.
 
 - **Rota de aproximação** — faixa horizontal de combate. Os drones entram
   pela direita; Cleberson voa na rota e dispara pulsos para a direita. Um drone

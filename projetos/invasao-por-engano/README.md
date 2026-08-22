@@ -46,7 +46,11 @@ autorais, ampliados por vizinho mais próximo (sem suavização) para manter os
 pixels nítidos. A nave de Cleberson e cinco famílias de inimigos são geradas
 por código próprio. Os retratos de Cleberson e da Central Aurora e o kit de
 manutenção vêm de `tools/gera_ui.py` e ficam em `assets/ui/`. Os sons também
-são sintetizados pelo projeto. O cenário de Estação Aurora tem camadas em
+são sintetizados pelo projeto: a trilha usa camadas suaves de baixo, acordes,
+ritmo discreto e ruído de rádio. A nave de Cleberson é uma nave de manutenção
+assimétrica, remendada com silver tape, fios expostos e peças reaproveitadas;
+os inimigos têm silhuetas de naves alienígenas de reconhecimento, ataque,
+cruzeiro e interceptação, não de equipamentos. O cenário de Estação Aurora tem camadas em
 parallax (serras, prédios, telhados e fios) para transmitir movimento
 horizontal durante o combate. A interface usa a linguagem de um painel de
 rádio: azul-noite, verde de transmissão e alertas vermelhos na borda quando

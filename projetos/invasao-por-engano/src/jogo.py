@@ -82,7 +82,7 @@ VOLUMES = {
     "tiro_inimigo": 0.18,
     "vitoria": 0.55,
 }
-VOLUME_MUSICA = 0.30
+VOLUME_MUSICA = 0.18
 DIALOGOS = {
     "inicio": [
         ("CLEBERSON", "Central, confirma: eu só precisava apertar o botão azul?"),

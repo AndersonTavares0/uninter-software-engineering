@@ -130,19 +130,52 @@ def tiro_inimigo():
 
 
 def fundo():
-    """Música de fundo em loop: melodia leve de 'rádio da cidade'."""
-    melodia = [
-        (523.25, 0.42), (659.25, 0.42), (783.99, 0.42), (880.0, 0.42),
-        (783.99, 0.42), (659.25, 0.42), (587.33, 0.42), (523.25, 0.42),
-        (659.25, 0.42), (783.99, 0.42), (1046.5, 0.42), (880.0, 0.42),
-        (783.99, 0.42), (587.33, 0.42), (523.25, 0.84),
+    """Trilha ambiente de radio noturno, espaçada e suave para loop."""
+    bpm = 108
+    batida = 60.0 / bpm
+    duracao = batida * 32
+    total = int(TAXA * duracao)
+    baixo = [0.0] * total
+    acordes = [0.0] * total
+    melodia = [0.0] * total
+    ritmo = [0.0] * total
+
+    def inserir(canal, amostras, inicio):
+        posicao = int(TAXA * inicio)
+        for indice, valor in enumerate(amostras):
+            if posicao + indice >= total:
+                break
+            canal[posicao + indice] += valor
+
+    notas_baixo = [110.0, 130.81, 146.83, 98.0, 110.0, 130.81, 164.81, 98.0]
+    for indice, frequencia in enumerate(notas_baixo * 2):
+        inserir(baixo, nota(frequencia, batida * 1.55, volume=0.075), indice * batida * 2)
+
+    acordes_base = [220.0, 261.63, 293.66, 196.0]
+    for indice, frequencia in enumerate(acordes_base * 2):
+        inserir(acordes, nota(frequencia, batida * 3.4, volume=0.035), indice * batida * 4)
+        inserir(acordes, nota(frequencia * 1.5, batida * 2.8, volume=0.018), indice * batida * 4 + batida)
+
+    frases = [
+        (440.0, 0), (523.25, 2), (493.88, 5), (392.0, 8),
+        (440.0, 12), (587.33, 16), (523.25, 20), (392.0, 25),
     ]
-    trilha = []
-    for f, d in melodia:
-        trilha += nota(f, d, volume=0.16)
-        trilha += [0.0] * int(TAXA * 0.06)
-    chiado = ruido(len(trilha) / TAXA, volume=0.03, baixo=0.6)
-    return misturar(trilha, chiado)
+    for frequencia, batidas in frases:
+        inserir(melodia, nota(frequencia, batida * 0.65, volume=0.045), batidas * batida)
+
+    for indice in range(32):
+        inicio = indice * batida
+        volume = 0.018 if indice % 4 else 0.028
+        inserir(ritmo, ruido(0.025, volume=volume, baixo=0.75), inicio)
+
+    chiado = ruido(duracao, volume=0.004, baixo=0.92)
+    trilha = misturar(baixo, acordes, melodia, ritmo, chiado)
+    fade = int(TAXA * 0.08)
+    for indice in range(fade):
+        fator = min(indice / fade, (fade - 1 - indice) / fade)
+        trilha[indice] *= max(0.0, fator)
+        trilha[-indice - 1] *= max(0.0, fator)
+    return trilha
 
 
 def main():
