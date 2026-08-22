@@ -17,6 +17,8 @@ alcancem a cidade.
 - **Avançar diálogos** — espaço, Enter ou clique
 - **Voltar ao menu** — Esc
 
+Durante a partida, os controles permanecem visíveis na faixa inferior da tela.
+
 Sobreviva às cinco fases. Os drones entram pela direita e avançam para a
 esquerda; cada drone que cruza a borda esquerda atinge Estação Aurora e
 custa 1 vida. A nave começa com 3 vidas e pode chegar a 4: na 3ª fase surge
@@ -104,7 +106,8 @@ python src/jogo.py --selftest
 Roda a lógica sem abrir janela (modo `dummy` do SDL) e verifica que o jogo
 progride pelas cinco fases, incluindo as cenas de diálogo, até uma vitória.
 Também valida quebra de texto, retratos e o kit único de vida extra. O HUD
-mantém três corações e só mostra o indicador de reparo após a coleta.
+mantém três corações, só mostra o indicador de reparo após a coleta e mantém
+as instruções de controle visíveis durante o gameplay.
 
 ## Licença
 

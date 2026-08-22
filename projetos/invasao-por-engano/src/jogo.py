@@ -1005,18 +1005,33 @@ class Jogo:
             desenhar_coracao(self.tela, 22 + indice * 34, 22, indice < self.nave.vida)
         pontos_x = 150
         if self.nave.vida > VIDA_INICIAL:
-            self.tela.blit(self.ui["extra_vida"], (140, 16))
+            pygame.draw.rect(self.tela, (20, 29, 60), (132, 5, 150, 33), border_radius=6)
+            pygame.draw.rect(self.tela, CORES["amarelo"], (132, 5, 150, 33), 1, border_radius=6)
+            self.tela.blit(self.ui["extra_vida"], (140, 15))
             extra = self.fonte_mini.render("REPARO EXTRA", True, CORES["amarelo"])
-            self.tela.blit(extra, extra.get_rect(midleft=(158, 22)))
-            pontos_x = 270
+            self.tela.blit(extra, extra.get_rect(midleft=(180, 22)))
+            pontos_x = 300
         pontos = self.fonte_media.render(f"PONTOS {self.pontos}", True, CORES["texto"])
         self.tela.blit(pontos, pontos.get_rect(midleft=(pontos_x, 22)))
         onda = self.fonte_media.render(f"FASE {self.onda_atual}/{TOTAL_FASES}", True, CORES["amarelo"])
         self.tela.blit(onda, onda.get_rect(center=(LARGURA // 2, 22)))
         restantes = self.fonte_media.render(f"DRONES {len(self.drones)}", True, CORES["texto"])
         self.tela.blit(restantes, restantes.get_rect(midright=(LARGURA - 24, 22)))
-        self.texto_centralizado(f"SOBREVIVA ÀS {TOTAL_FASES} FASES DE DRONES",
-                                self.fonte_mini, CORES["texto"], 526, False)
+        self.desenhar_controles()
+
+    def desenhar_controles(self):
+        painel = pygame.Rect(0, ALTURA - 28, LARGURA, 28)
+        superficie = pygame.Surface(painel.size, pygame.SRCALPHA)
+        superficie.fill((8, 14, 35, 220))
+        self.tela.blit(superficie, painel.topleft)
+        pygame.draw.line(self.tela, CORES["painel_borda"], (0, painel.top),
+                         (LARGURA, painel.top), 1)
+        controles = (
+            "WASD / SETAS: MOVER    ESPAÇO: ATIRAR    "
+            "P: PAUSAR    M: MUDO    ESC: MENU"
+        )
+        self.texto_centralizado(controles, self.fonte_mini, CORES["texto"],
+                                ALTURA - 14, False)
 
     def desenhar_retrato(self, centro, interlocutor):
         """Retrato autoral em pixel art, distinto entre Cleberson e Central."""
