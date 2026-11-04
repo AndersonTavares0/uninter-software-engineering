@@ -18,6 +18,7 @@ Material de estudo, mantido como registro. Não há build, testes automatizados 
 
 - `disciplinas/logica-de-programacao` e `projetos/invasao-por-engano` são trabalhos de disciplina.
 - `projetos/calculadora-imc`, `projetos/calculadora-simples` e `projetos/portfolio-academico` não têm vínculo documentado com a UNINTER: entraram como exercícios de front-end e registro histórico.
+- `disciplinas/logica-de-programacao/questao1.py` e `questao3.py` não compilam: contêm caracteres invisíveis (U+2003 e U+00A0) que o interpretador rejeita. O defeito vem das origens e foi preservado sem correção; `questao2.py`, `questao4.py` e o jogo compilam.
 - As GitHub Pages dessas três pastas foram descontinuadas. Links antigos para `andersontavares0.github.io/...` não funcionam mais.
 - As seis releases do jogo existem apenas no backup da migração; os ZIPs não foram recriados aqui.
 
