@@ -1,0 +1,16 @@
+name: Propor melhoria
+description: Explique o ganho para quem estuda.
+body:
+  - type: input
+    id: projeto
+    attributes:
+      label: Disciplina ou pasta
+    validations:
+      required: true
+  - type: textarea
+    id: detalhe
+    attributes:
+      label: Proposta e benefício
+      description: Use exemplos fictícios e omita informações pessoais.
+    validations:
+      required: true

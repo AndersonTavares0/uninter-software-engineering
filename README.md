@@ -2,6 +2,9 @@
 
 Reuni aqui seis projetos que desenvolvi durante a graduação. Os trabalhos de disciplina vão de um cálculo de juros no terminal a uma API de pedidos. Os estudos de front-end ficam em uma seção separada.
 
+> [!IMPORTANT]
+> **Use este material para estudar.** Tente resolver a atividade antes de consultar o código. Compare as abordagens e explique o que faria diferente. Não entregue uma solução deste acervo como se fosse sua, mesmo que tenha trocado nomes de variáveis. Se a disciplina permitir reutilização, cite a fonte e identifique suas adaptações. A licença de software não substitui as regras da avaliação.
+
 ## Trabalhos de disciplina
 
 | Ano | Disciplina | O que experimentar |
@@ -39,4 +42,6 @@ Abra o arquivo `index.html` da pasta escolhida no navegador.
 
 Os seis projetos têm licenças MIT nas respectivas pastas. Se redistribuir cópias ou partes substanciais, mantenha os avisos de direitos autorais e o texto da licença. Consulte também os [créditos do jogo](disciplinas/linguagem-de-programacao-aplicada/docs/CREDITOS.md).
 
-Para trabalhos acadêmicos, cite o projeto e a versão consultada, identifique suas adaptações e siga as orientações da disciplina. Os exemplos públicos usam dados fictícios.
+Exemplo de referência — Anderson Tavares, *Baozi Store*, neste repositório, com o link permanente do commit consultado.
+
+[Contribuição](CONTRIBUTING.md) · [Governança](GOVERNANCE.md) · [Conduta](CODE_OF_CONDUCT.md) · [Segurança](SECURITY.md) · [Licença MIT](LICENSE) · [Créditos](THIRD_PARTY_NOTICES.md)

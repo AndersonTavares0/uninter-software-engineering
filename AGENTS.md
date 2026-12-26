@@ -7,3 +7,4 @@ Este acervo reúne projetos independentes. Leia o README da pasta afetada antes 
 - Ao adicionar um trabalho, registre no README a disciplina e o ano documentados. Coloque estudos sem vínculo confirmado em `projetos/`.
 - Use dados fictícios. Confira exemplos, capturas, arquivos de teste e metadados antes de publicar. Não inclua matrícula, credenciais ou dados de colegas.
 - Preserve autoria, licenças e avisos de terceiros. Evite alterações em projetos sem relação com a tarefa.
+- Ao importar trabalhos, siga a [revisão de privacidade](.agent/rules/privacidade.md).
