@@ -1,26 +1,31 @@
-# uninter-software-engineering
+# Engenharia de Software · UNINTER
 
-Trabalhos da graduação em Engenharia de Software (UNINTER) reunidos num repositório só. O histórico Git dos seis repositórios originais está preservado; origens, mapa de SHAs e o que ficou fora do Git estão em [ORIGENS.md](./ORIGENS.md).
+Este acervo acompanha minha graduação em Engenharia de Software. Comecei com programas de terminal em Python, apliquei a linguagem em um jogo 2D e desenvolvi uma API REST com Java e Spring Boot.
 
-## Estrutura
+## Trabalhos por disciplina
 
-| Caminho | Conteúdo | Origem |
-|---|---|---|
-| [`disciplinas/desenvolvimento-web-back-end/baozistore-api/`](./disciplinas/desenvolvimento-web-back-end/baozistore-api/README.md) | Baozi Store, API REST em Java 21 e Spring Boot para a disciplina Desenvolvimento Web Back-End. | `baozistore-api` |
-| [`disciplinas/logica-de-programacao/`](./disciplinas/logica-de-programacao) | Quatro scripts Python da atividade prática do módulo B (2025): parcelamento com juros, venda de marmitas, fábrica de camisetas e um quarto exercício. | `logica-de-programacao-Uninter` |
-| [`projetos/invasao-por-engano/`](./projetos/invasao-por-engano) | Jogo em Pygame com sprites e sons gerados por código. Requer `pip install -r requirements.txt`. | `Invasao-por-Engano` |
-| [`projetos/calculadora-imc/`](./projetos/calculadora-imc) | Página estática de cálculo de IMC. | `Calculadora-IMC` |
-| [`projetos/calculadora-simples/`](./projetos/calculadora-simples) | Página estática com as quatro operações. | `Calculadora-Simples` |
-| [`projetos/portfolio-academico/`](./projetos/portfolio-academico) | Portfólio antigo em HTML/CSS, anterior ao portfólio atual. | `Anderson-Tavares---Portfolio` |
+| Ano | Disciplina | Entrega |
+| --- | --- | --- |
+| 2025 | [Lógica de Programação](disciplinas/logica-de-programacao/) | Quatro exercícios sobre parcelamento, pedidos de marmitas, produção de camisetas e cadastro de funcionários. |
+| 2026 | [Linguagem de Programação Aplicada](disciplinas/linguagem-de-programacao-aplicada/) | Invasão por Engano, jogo de cinco fases com gráficos e sons gerados por código em Python e Pygame. |
+| 2026 | [Desenvolvimento Web Back-End](disciplinas/desenvolvimento-web-back-end/baozistore-api/) | Baozi Store, API de clientes, produtos e pedidos com Java 21, Spring Boot, JPA e testes de integração. |
 
-## Situação
+## Como executar
 
-Material de estudo, mantido como registro. A Baozi Store inclui testes de integração e verificação com Maven. Os demais trabalhos são registros de estudo.
+Abra um terminal na pasta da atividade escolhida.
 
-- `disciplinas/logica-de-programacao` e `projetos/invasao-por-engano` também são trabalhos de disciplina.
-- `projetos/calculadora-imc`, `projetos/calculadora-simples` e `projetos/portfolio-academico` não têm vínculo documentado com a UNINTER: entraram como exercícios de front-end e registro histórico.
-- `disciplinas/logica-de-programacao/questao1.py` e `questao3.py` não compilam: contêm caracteres invisíveis (U+2003 e U+00A0) que o interpretador rejeita. O defeito vem das origens e foi preservado sem correção; `questao2.py`, `questao4.py` e o jogo compilam.
-- As GitHub Pages dessas três pastas foram descontinuadas. Links antigos para `andersontavares0.github.io/...` não funcionam mais.
-- As seis releases do jogo existem apenas no backup da migração; os ZIPs não foram recriados aqui.
+- **Lógica** — execute `python questao1.py`. Troque o número de 1 a 4 para selecionar outro exercício.
+- **Jogo** — use Python 3.12 em um ambiente virtual. Instale as dependências com `python -m pip install -r requirements.txt` e execute `python src/jogo.py`. Use `python src/jogo.py --selftest` para simular uma partida.
+- **API** — com o JDK 21, execute `./mvnw verify` ou `.\mvnw.cmd verify` no PowerShell. Para iniciar o serviço local com H2, substitua `verify` por `spring-boot:run`.
 
-Repositório privado.
+## Estudos complementares de front-end
+
+Abra o arquivo `index.html` de cada pasta no navegador.
+
+- [Calculadora de IMC](projetos/calculadora-imc/) trabalha com conversão de unidades e classificação do resultado.
+- [Calculadora simples](projetos/calculadora-simples/) explora operações aritméticas e histórico de cálculos.
+- [Portfólio acadêmico](projetos/portfolio-academico/) registra meus primeiros estudos de navegação e apresentação em HTML, CSS e JavaScript.
+
+## Histórico
+
+Reuni seis repositórios neste acervo. A versão pública usa dados fictícios nos exercícios e exemplos de API. A revisão de privacidade alterou os identificadores de commits. As datas indicam o ano dos trabalhos, sem atribuir semestre quando não há registro.

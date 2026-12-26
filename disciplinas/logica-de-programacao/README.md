@@ -25,7 +25,7 @@ Sistema de cobrança para atacado com cálculo de descontos por volume e adicion
 
 ### 👥 4. Gestão de Funcionários CRUD (`questao4.py`)
 Software completo de gerenciamento que permite cadastrar, consultar (por ID ou Setor) e remover funcionários.
-* **Técnicas:** Lista de dicionários, persistência de dados em memória, funções com parâmetros e sistema de ID autoincrementável baseado no RU `1000`.
+* **Técnicas:** Lista de dicionários, persistência de dados em memória, funções com parâmetros e sistema de ID autoincrementável com valor inicial fictício de 1000.
 
 ---
 

@@ -1,6 +1,6 @@
 # variáveis globais
 funcionarios = []
-id_funcionario = 1000 # contador do último usuário cadastrado, começa com 1000 sendo o meu RU
+id_funcionario = 1000 # valor inicial fictício
 
 #Função de cadastro de funcionários, recebendo o id do funcionário como parâmetro
 def cadastrar_funcionario(id):
@@ -93,4 +93,4 @@ while True:
         break
     else: # Caso tenha digitado algo diferente das opções, volta para o início do loop
         print('Opção inválida. Tente Novamente')
-        continue 
+        continue

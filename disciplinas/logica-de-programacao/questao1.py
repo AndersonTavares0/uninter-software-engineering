@@ -32,4 +32,3 @@ saidaTotalParcelado = f'O Valor Total Parcelado é de:R$ {valorTotalParcelado:.2
 #saída do Console dos F-strings
 print(saidaValorParcela)
 print(saidaTotalParcelado)
- 
