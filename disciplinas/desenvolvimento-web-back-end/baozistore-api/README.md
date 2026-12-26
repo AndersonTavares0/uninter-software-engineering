@@ -1,6 +1,6 @@
 # Baozi Store API
 
-[![CI](https://github.com/AndersonTavares0/baozistore-api/actions/workflows/ci.yml/badge.svg)](https://github.com/AndersonTavares0/baozistore-api/actions/workflows/ci.yml)
+[![CI](https://github.com/AndersonTavares0/uninter-software-engineering/actions/workflows/baozi.yml/badge.svg)](https://github.com/AndersonTavares0/uninter-software-engineering/actions/workflows/baozi.yml)
 [![Java 21](https://img.shields.io/badge/Java-21-orange?style=flat)](https://openjdk.org/projects/jdk/21/)
 [![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen?style=flat)](https://spring.io/projects/spring-boot)
 [![Spring Data JPA](https://img.shields.io/badge/Spring%20Data-JPA-6DB33F?style=flat)](https://spring.io/projects/spring-data-jpa)
@@ -15,8 +15,8 @@ Pré-requisito: **JDK 21** instalado (o Maven Wrapper `./mvnw` acompanha o repos
 1. Clone o repositório e entre na pasta do projeto:
 
 ```bash
-git clone https://github.com/AndersonTavares0/baozistore-api.git
-cd baozistore-api
+git clone https://github.com/AndersonTavares0/uninter-software-engineering.git
+cd uninter-software-engineering/disciplinas/desenvolvimento-web-back-end/baozistore-api
 ```
 
 2. Suba a aplicação com banco H2 em memória:
