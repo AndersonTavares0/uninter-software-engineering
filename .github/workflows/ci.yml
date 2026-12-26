@@ -22,13 +22,38 @@ jobs:
         env:
           SDL_VIDEODRIVER: dummy
           SDL_AUDIODRIVER: dummy
+  executavel:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: disciplinas/linguagem-de-programacao-aplicada
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: >
+          python -m PyInstaller --onefile --noconsole --name InvasaoPorEngano
+          --icon assets/icone.ico --add-data 'assets;assets' src/jogo.py
+      - name: Testar executavel
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          $jogo = Start-Process -FilePath ./dist/InvasaoPorEngano.exe -ArgumentList '--selftest' -Wait -PassThru
+          exit $jogo.ExitCode
   resultado:
     name: Acervo validado
-    needs: [projetos, api]
+    needs: [projetos, api, executavel]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.projetos.result }}" = success && test "${{ needs.api.result }}" = success
+      - run: |
+          test "${{ needs.projetos.result }}" = success &&
+          test "${{ needs.api.result }}" = success &&
+          test "${{ needs.executavel.result }}" = success
   api:
     runs-on: ubuntu-latest
     timeout-minutes: 12

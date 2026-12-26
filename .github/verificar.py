@@ -41,5 +41,9 @@ with sync_playwright() as pw:
     assert round(page.evaluate("calcularIMC(70,175)"), 2) == 22.86
     page.goto(Path("projetos/calculadora-simples/index.html").resolve().as_uri())
     assert page.evaluate("appendNumber('2');appendOperator('+');appendNumber('3');calculate();display.value || display.textContent") == "5"
+    assert page.evaluate("appendDot();appendNumber('5');display.textContent") == "0.5"
+    assert page.evaluate("clearDisplay();appendNumber('1');appendOperator('/');appendNumber('0');calculate();display.textContent") == "Erro"
+    assert page.evaluate("appendNumber('0');reciprocal();display.textContent") == "Erro"
+    assert page.evaluate("appendNumber('4');toggleSign();sqrt();display.textContent") == "Erro"
     assert not errors, errors
     browser.close()

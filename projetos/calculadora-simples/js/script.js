@@ -26,10 +26,14 @@ function appendOperator(op) {
 }
 
 function appendDot() {
+  if (resetNext) {
+    current = "";
+    resetNext = false;
+  }
   let parts = current.split(/[+\-*/]/);
   let last = parts[parts.length - 1];
   if (!last.includes(".")) {
-    current += ".";
+    current += last === "" ? "0." : ".";
     updateDisplay();
   }
 }
@@ -44,11 +48,16 @@ function backspace() {
   updateDisplay();
 }
 
+function finiteResult(value) {
+  if (!Number.isFinite(value)) throw new RangeError("Resultado fora do dominio");
+  return value;
+}
+
 function calculate() {
   try {
     let expr = current.replace(/÷/g, "/").replace(/×/g, "*");
-    let result = eval(expr);
-    display.textContent = result !== undefined ? result : "0";
+    let result = finiteResult(eval(expr));
+    display.textContent = result;
     lastExpression = current + " = " + result;
     updateHistory();
     current = result.toString();
@@ -65,7 +74,7 @@ function calculate() {
 function percent() {
   if (current !== "") {
     try {
-      let value = eval(current) / 100;
+      let value = finiteResult(eval(current) / 100);
       display.textContent = value;
       lastExpression = current + "% = " + value;
       updateHistory();
@@ -84,7 +93,7 @@ function percent() {
 function sqrt() {
   if (current !== "") {
     try {
-      let value = Math.sqrt(eval(current));
+      let value = finiteResult(Math.sqrt(eval(current)));
       display.textContent = value;
       lastExpression = "√(" + current + ") = " + value;
       updateHistory();
@@ -103,7 +112,7 @@ function sqrt() {
 function square() {
   if (current !== "") {
     try {
-      let value = Math.pow(eval(current), 2);
+      let value = finiteResult(Math.pow(eval(current), 2));
       display.textContent = value;
       lastExpression = "(" + current + ")² = " + value;
       updateHistory();
@@ -122,7 +131,7 @@ function square() {
 function reciprocal() {
   if (current !== "") {
     try {
-      let value = 1 / eval(current);
+      let value = finiteResult(1 / eval(current));
       display.textContent = value;
       lastExpression = "1/(" + current + ") = " + value;
       updateHistory();
