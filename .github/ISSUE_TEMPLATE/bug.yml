@@ -1,16 +1,28 @@
-name: Relatar erro
-description: Descreva um problema reproduzível.
+name: Bug
+description: Reportar um erro reproduzível.
+labels: ["bug"]
 body:
   - type: input
-    id: projeto
+    id: area
     attributes:
-      label: Disciplina ou pasta
+      label: Área / pasta
+      placeholder: ex. disciplinas/desenvolvimento-web-back-end
     validations:
       required: true
   - type: textarea
-    id: detalhe
+    id: passos
     attributes:
-      label: Passos, resultado observado e resultado esperado
-      description: Use exemplos fictícios e omita informações pessoais.
+      label: Passos para reproduzir
     validations:
       required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: Comportamento observado vs. esperado
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente (opcional)
+      placeholder: ex. Windows 11, Python 3.12 / Java 21
