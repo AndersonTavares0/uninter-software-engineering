@@ -1,16 +1,16 @@
-name: Propor melhoria
-description: Explique o ganho para quem estuda.
+name: Melhoria
+description: Sugerir alteração ou nova organização.
+labels: ["enhancement"]
 body:
   - type: input
-    id: projeto
+    id: area
     attributes:
-      label: Disciplina ou pasta
+      label: Área / pasta
     validations:
       required: true
   - type: textarea
-    id: detalhe
+    id: proposta
     attributes:
-      label: Proposta e benefício
-      description: Use exemplos fictícios e omita informações pessoais.
+      label: Proposta e objetivo
     validations:
       required: true

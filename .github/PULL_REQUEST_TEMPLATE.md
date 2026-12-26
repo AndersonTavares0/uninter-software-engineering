@@ -1,9 +1,9 @@
-## Projeto e mudança
+## Resumo
 
-Indique a pasta afetada e explique o comportamento esperado.
+Descreva o que mudou e o motivo. (ex.: `Closes #...`)
 
-## Verificação
+## Checklist
 
-- [ ] Registrei os comandos executados e os resultados.
-- [ ] Revisei dados pessoais, autoria e licenças.
-- [ ] Atualizei a documentação quando necessário.
+- [ ] Testado localmente / CI verde (`Acervo validado`).
+- [ ] Sem dados pessoais (RU, e-mail, fotos) ou credenciais.
+- [ ] Documentação atualizada, se necessário.
