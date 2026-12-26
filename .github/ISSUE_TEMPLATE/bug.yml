@@ -1,0 +1,16 @@
+name: Relatar erro
+description: Descreva um problema reproduzível.
+body:
+  - type: input
+    id: projeto
+    attributes:
+      label: Disciplina ou pasta
+    validations:
+      required: true
+  - type: textarea
+    id: detalhe
+    attributes:
+      label: Passos, resultado observado e resultado esperado
+      description: Use exemplos fictícios e omita informações pessoais.
+    validations:
+      required: true

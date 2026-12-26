@@ -1,6 +1,6 @@
 # Baozi Store API
 
-[![CI](https://github.com/AndersonTavares0/uninter-software-engineering/actions/workflows/baozi.yml/badge.svg)](https://github.com/AndersonTavares0/uninter-software-engineering/actions/workflows/baozi.yml)
+[![CI](https://github.com/AndersonTavares0/uninter-software-engineering/actions/workflows/ci.yml/badge.svg)](https://github.com/AndersonTavares0/uninter-software-engineering/actions/workflows/ci.yml)
 [![Java 21](https://img.shields.io/badge/Java-21-orange?style=flat)](https://openjdk.org/projects/jdk/21/)
 [![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen?style=flat)](https://spring.io/projects/spring-boot)
 [![Spring Data JPA](https://img.shields.io/badge/Spring%20Data-JPA-6DB33F?style=flat)](https://spring.io/projects/spring-data-jpa)
@@ -123,7 +123,7 @@ Execute a suíte de build e testes integrados (`BaozistoreApplicationTests` e `P
 
 ## Contribuição, segurança e licença
 
-- Leia [`CONTRIBUTING.md`](CONTRIBUTING.md) para fluxo de branches, commits (`Conventional Commits`) e testes.
-- Consulte [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) para normas de convivência.
-- Reporte vulnerabilidades de forma privada conforme [`SECURITY.md`](SECURITY.md).
+- Leia [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) para fluxo de branches, commits (`Conventional Commits`) e testes.
+- Consulte [`CODE_OF_CONDUCT.md`](../../../CODE_OF_CONDUCT.md) para normas de convivência.
+- Reporte vulnerabilidades de forma privada conforme [`SECURITY.md`](../../../SECURITY.md).
 - Distribuído sob a licença MIT — veja [`LICENSE`](LICENSE).

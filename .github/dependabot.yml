@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      github-actions-semana:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: "/disciplinas/linguagem-de-programacao-aplicada"
+    schedule:
+      interval: weekly
+    groups:
+      pip-semana:
+        patterns: ["*"]
+  - package-ecosystem: maven
+    directory: "/disciplinas/desenvolvimento-web-back-end/baozistore-api"
+    schedule:
+      interval: weekly
+    groups:
+      maven-semana:
+        patterns: ["*"]
